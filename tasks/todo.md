@@ -10,13 +10,13 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Create the root workspace configuration for `pnpm`, shared base TypeScript settings (`NodeNext`, strict mode), and documented environment variable defaults in `.env.example`.
 
 **Acceptance criteria:**
-- [ ] `package.json` defines `workspaces` scripts (`dev`, `build`, `typecheck`, `test`, `db:generate`, `db:migrate`, `db:seed`) and `"packageManager": "pnpm@12.29.0"`.
-- [ ] `pnpm-workspace.yaml` registers `apps/*` and `packages/*`.
-- [ ] `.env.example` documents all PostgreSQL, API, Auth/Session, Bootstrap Admin, Email/SMTP, and GitHub webhook variables from `FASE_1_SPEC.md` Section 2.
+- [x] `package.json` defines `workspaces` scripts (`dev`, `build`, `typecheck`, `test`, `db:generate`, `db:migrate`, `db:seed`) and `"packageManager": "pnpm@12.29.0"`.
+- [x] `pnpm-workspace.yaml` registers `apps/*` and `packages/*`.
+- [x] `.env.example` documents all PostgreSQL, API, Auth/Session, Bootstrap Admin, Email/SMTP, and GitHub webhook variables from `FASE_1_SPEC.md` Section 2.
 
 **Verification:**
-- [ ] Manual check: Inspect root files against `FASE_1_SPEC.md` Section 2.
-- [ ] Command succeeds: `corepack pnpm -v`
+- [x] Manual check: Inspect root files against `FASE_1_SPEC.md` Section 2.
+- [x] Command succeeds: `corepack pnpm -v`
 
 **Dependencies:** None
 
@@ -35,12 +35,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Scaffold the `@contextia/shared` workspace package and implement all domain enums matching PostgreSQL, human-readable code formatters/parsers (`CTX-<n>`, `FB-<n>`), and regex-based secret-hygiene detectors.
 
 **Acceptance criteria:**
-- [ ] `src/enums.ts` exports all 17 domain enum tuples and TypeScript types listed in `FASE_1_SPEC.md` Section 4.1.
-- [ ] `src/codes.ts` formats and parses `CTX-<n>` and `FB-<n>` case-insensitively and rejects invalid or non-positive codes.
-- [ ] `src/hygiene.ts` detects AWS keys, GitHub tokens, `ctx_live_` tokens, Stripe/Slack keys, private key headers, DB URIs with credentials, and inline secret assignments recursively in strings and objects.
+- [x] `src/enums.ts` exports all 17 domain enum tuples and TypeScript types listed in `FASE_1_SPEC.md` Section 4.1.
+- [x] `src/codes.ts` formats and parses `CTX-<n>` and `FB-<n>` case-insensitively and rejects invalid or non-positive codes.
+- [x] `src/hygiene.ts` detects AWS keys, GitHub tokens, `ctx_live_` tokens, Stripe/Slack keys, private key headers, DB URIs with credentials, and inline secret assignments recursively in strings and objects.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/shared build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/shared build`
 
 **Dependencies:** Task 1
 
@@ -60,13 +60,13 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Define shared Zod input/validation schemas for Auth, Tokens, Projects, Stories, Context Records, Reviews, PR linking, and MCP tools, enforcing `expected_behavior` on deviations and secret hygiene, and cover them with unit tests.
 
 **Acceptance criteria:**
-- [ ] `src/schemas.ts` exports validated Zod schemas and inferred TS types for all REST and MCP contracts in `FASE_1_SPEC.md` Section 4.4.
-- [ ] `recordContextEventSchema` rejects `record_type: 'deviation'` without `expected_behavior` and rejects secret leaks in `rationale` or `env_conditions`.
-- [ ] `src/__tests__/shared.test.ts` covers code parsing, secret detection, and deviation validation rules.
+- [x] `src/schemas.ts` exports validated Zod schemas and inferred TS types for all REST and MCP contracts in `FASE_1_SPEC.md` Section 4.4.
+- [x] `recordContextEventSchema` rejects `record_type: 'deviation'` without `expected_behavior` and rejects secret leaks in `rationale` or `env_conditions`.
+- [x] `src/__tests__/shared.test.ts` covers code parsing, secret detection, and deviation validation rules.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/shared build`
-- [ ] Tests pass: `corepack pnpm --filter @contextia/shared test`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/shared build`
+- [x] Tests pass: `corepack pnpm --filter @contextia/shared test`
 
 **Dependencies:** Task 2
 
@@ -80,10 +80,10 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 1-3 (Foundation & Shared Contract)
-- [ ] `corepack pnpm install` completes cleanly with workspace links resolved
-- [ ] `corepack pnpm --filter @contextia/shared typecheck` passes
-- [ ] `corepack pnpm --filter @contextia/shared build` passes
-- [ ] `corepack pnpm --filter @contextia/shared test` passes
+- [x] `corepack pnpm install` completes cleanly with workspace links resolved
+- [x] `corepack pnpm --filter @contextia/shared typecheck` passes
+- [x] `corepack pnpm --filter @contextia/shared build` passes
+- [x] `corepack pnpm --filter @contextia/shared test` passes
 
 ---
 

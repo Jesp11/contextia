@@ -45,12 +45,12 @@ Task 1 (Monorepo root & env)
 ## Task List
 
 ### Sub-phase 1: Foundation & Shared Contract
-- [ ] Task 1: Initialize monorepo root, TypeScript base config, and `.env.example`
-- [ ] Task 2: Implement `@contextia/shared` domain enums, code formatters, and secret hygiene
-- [ ] Task 3: Implement `@contextia/shared` Zod schemas and unit tests
+- [x] Task 1: Initialize monorepo root, TypeScript base config, and `.env.example`
+- [x] Task 2: Implement `@contextia/shared` domain enums, code formatters, and secret hygiene
+- [x] Task 3: Implement `@contextia/shared` Zod schemas and unit tests
 
 ### Checkpoint 1: Foundation & Shared Contract
-- [ ] `@contextia/shared` compiles clean (`typecheck` + `build`) and unit tests pass
+- [x] `@contextia/shared` compiles clean (`typecheck` + `build`) and unit tests pass
 
 ### Sub-phase 2: Database Layer & Migrations
 - [ ] Task 4: Bootstrap `@contextia/api` package, configuration loader, and Postgres pool
