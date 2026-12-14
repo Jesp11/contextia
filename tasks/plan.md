@@ -69,13 +69,13 @@ Task 1 (Monorepo root & env)
 - [x] API builds cleanly and auth crypto unit tests pass
 
 ### Sub-phase 4: Domain Vertical Slices (Services + REST Routes)
-- [ ] Task 10: Implement Projects & Members service and `/api/v1/projects` routes (with RBAC guards)
-- [ ] Task 11: Implement Stories & CAs service (`ingest_story_spec`) and `/api/v1/projects/:slug/stories` routes
-- [ ] Task 12: Implement Context Records service (atomic `CTX-xx`, state transitions, `tsvector` hybrid search) and routes
-- [ ] Task 13: Implement Reviews/Feedback (`FB-xx`, resolve flow) and PR Linking services + routes
+- [x] Task 10: Implement Projects & Members service and `/api/v1/projects` routes (with RBAC guards)
+- [x] Task 11: Implement Stories & CAs service (`ingest_story_spec`) and `/api/v1/projects/:slug/stories` routes
+- [x] Task 12: Implement Context Records service (atomic `CTX-xx`, state transitions, `tsvector` hybrid search) and routes
+- [x] Task 13: Implement Reviews/Feedback (`FB-xx`, resolve flow) and PR Linking services + routes
 
 ### Checkpoint 4: Domain Vertical Slices
-- [ ] Full REST surface (`/api/v1/*`) typechecks, builds, and covers all state transitions in `FASE_1_SPEC.md`
+- [x] Full REST surface (`/api/v1/*`) typechecks, builds, and covers all state transitions in `FASE_1_SPEC.md`
 
 ### Sub-phase 5: MCP Streamable HTTP Server & Integration Verification
 - [ ] Task 14: Implement MCP Streamable HTTP server (`/mcp`) exposing all 7 tools with scope & RBAC checks

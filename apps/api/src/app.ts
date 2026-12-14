@@ -5,18 +5,26 @@ import { ZodError } from 'zod';
 import { config } from './config.js';
 import { db as defaultDb, type ContextiaDb } from './db/index.js';
 import { AppError } from './errors.js';
+import { createNotificationProvider, type NotificationProvider } from './notifications/index.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { type HealthProbe, registerHealthRoutes } from './routes/health.js';
+import { registerProjectRoutes } from './routes/projects.js';
+import { registerPrRoutes } from './routes/prs.js';
+import { registerRecordRoutes } from './routes/records.js';
+import { registerReviewRoutes } from './routes/reviews.js';
+import { registerStoryRoutes } from './routes/stories.js';
 import { registerTokenRoutes } from './routes/tokens.js';
 
 export interface BuildAppOptions {
   db?: ContextiaDb;
   healthProbe?: HealthProbe;
+  notificationProvider?: NotificationProvider;
   logger?: boolean;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const db = options.db ?? defaultDb;
+  const notifier = options.notificationProvider ?? createNotificationProvider(db);
   const app = Fastify({
     logger: options.logger ?? config.NODE_ENV !== 'test',
   });
@@ -74,6 +82,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerHealthRoutes(app, db, options.healthProbe);
   registerAuthRoutes(app, db);
   registerTokenRoutes(app, db);
+  registerProjectRoutes(app, db);
+  registerStoryRoutes(app, db);
+  registerRecordRoutes(app, db, notifier);
+  registerReviewRoutes(app, db, notifier);
+  registerPrRoutes(app, db);
 
   return app;
 }

@@ -253,12 +253,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Build `projects.service.ts` and `/api/v1/projects` routes to list accessible projects, create projects (`admin`), view project details + member lists, and add/update `project_members` roles (`po`, `tech_lead`, `admin`).
 
 **Acceptance criteria:**
-- [ ] Creating a project sets `branch_env_map`, initializes sequence counters, and assigns the creator as `po` if not already a member.
-- [ ] Adding/updating a member resolves user by email and enforces `po` / `tech_lead` / `admin` authorization.
-- [ ] All project-scoped routes return `403` for non-members and `404` for unknown project slugs.
+- [x] Creating a project sets `branch_env_map`, initializes sequence counters, and assigns the creator as `po` if not already a member.
+- [x] Adding/updating a member resolves user by email and enforces `po` / `tech_lead` / `admin` authorization.
+- [x] All project-scoped routes return `403` for non-members and `404` for unknown project slugs.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/api build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
 
 **Dependencies:** Task 8
 
@@ -276,12 +276,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Implement `stories.service.ts` for idempotent upsert of stories and CAs (preserving existing `review_status` on already-created CAs) and querying story detail with environment-filtered records and deployments.
 
 **Acceptance criteria:**
-- [ ] `ingestStorySpec` performs transactional upsert on `stories` by `(project_id, code)` and `ca_items` by `(story_id, ca_code)` without overwriting existing `ca_items.review_status`.
-- [ ] `getStoryContext` filters records strictly by `record_deployments` when `environment` is provided and excludes `superseded`/`reverted` unless `include_superseded=true`.
-- [ ] `/api/v1/projects/:slug/stories/ingest`, `GET /stories`, and `GET /stories/:code` enforce RBAC (`dev`+ write, `viewer`+ read).
+- [x] `ingestStorySpec` performs transactional upsert on `stories` by `(project_id, code)` and `ca_items` by `(story_id, ca_code)` without overwriting existing `ca_items.review_status`.
+- [x] `getStoryContext` filters records strictly by `record_deployments` when `environment` is provided and excludes `superseded`/`reverted` unless `include_superseded=true`.
+- [x] `/api/v1/projects/:slug/stories/ingest`, `GET /stories`, and `GET /stories/:code` enforce RBAC (`dev`+ write, `viewer`+ read).
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/api build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
 
 **Dependencies:** Task 10
 
@@ -299,12 +299,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Implement `records.service.ts` and `/api/v1/projects/:slug/records` routes handling transactional `CTX-xx` sequence allocation, evidence insertion, `superseded_by` chaining, CA status updates, notification dispatch, and hybrid `tsvector` + exact-filter search.
 
 **Acceptance criteria:**
-- [ ] `recordContextEvent` atomically increments `projects.next_record_seq`, creates `context_records` + `evidence_links`, chains `superseded_by` if provided, and updates `ca_items.review_status` per `FASE_1_SPEC.md` Section 7.
-- [ ] When `review_status === 'pending_review'`, notifies project `po` and `tech_lead` members asynchronously via `NotificationProvider`.
-- [ ] `searchContextHistory` combines exact filters (`story_code`, `module_name`, `file_path`, strict `environment`) with `ts_rank(search_vector, websearch_to_tsquery('spanish', ...))` and `ILIKE` fallback.
+- [x] `recordContextEvent` atomically increments `projects.next_record_seq`, creates `context_records` + `evidence_links`, chains `superseded_by` if provided, and updates `ca_items.review_status` per `FASE_1_SPEC.md` Section 7.
+- [x] When `review_status === 'pending_review'`, notifies project `po` and `tech_lead` members asynchronously via `NotificationProvider`.
+- [x] `searchContextHistory` combines exact filters (`story_code`, `module_name`, `file_path`, strict `environment`) with `ts_rank(search_vector, websearch_to_tsquery('spanish', ...))` and `ILIKE` fallback.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/api build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
 
 **Dependencies:** Task 9, Task 11
 
@@ -322,13 +322,13 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Implement `reviews.service.ts` (dictamen creation with atomic `FB-xx` numbering, pending feedback queries, and `resolve_review_feedback` transitions) and `prs.service.ts` (`link_pr_to_records` upserting `record_pull_requests` and PR `evidence_links`), along with their REST routes.
 
 **Acceptance criteria:**
-- [ ] `createReviewAction` enforces `po`/`tech_lead` for decisions (`approve`, `approve_with_notes`, `request_changes`, `reject`), updates `context_records.review_status` & `ca_items.review_status`, and triggers developer email on `request_changes`/`reject`.
-- [ ] `listPendingFeedback` returns unresolved (`is_resolved = false`) comments on `changes_requested`/`rejected` records with `FB-xx` and `CTX-xx` codes.
-- [ ] `resolveReviewFeedback` marks `FB-xx` resolved, links optional `resolution_record_code`, transitions eligible records back to `pending_review`, and notifies reviewers.
-- [ ] `linkPrToRecords` upserts `record_pull_requests` (`linked_by = 'mcp'`) and ensures `evidence_type = 'pr'` links exist.
+- [x] `createReviewAction` enforces `po`/`tech_lead` for decisions (`approve`, `approve_with_notes`, `request_changes`, `reject`), updates `context_records.review_status` & `ca_items.review_status`, and triggers developer email on `request_changes`/`reject`.
+- [x] `listPendingFeedback` returns unresolved (`is_resolved = false`) comments on `changes_requested`/`rejected` records with `FB-xx` and `CTX-xx` codes.
+- [x] `resolveReviewFeedback` marks `FB-xx` resolved, links optional `resolution_record_code`, transitions eligible records back to `pending_review`, and notifies reviewers.
+- [x] `linkPrToRecords` upserts `record_pull_requests` (`linked_by = 'mcp'`) and ensures `evidence_type = 'pr'` links exist.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/api build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
 
 **Dependencies:** Task 12
 
@@ -344,9 +344,9 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 10-13 (Domain Vertical Slices)
-- [ ] `corepack pnpm --filter @contextia/api typecheck` passes
-- [ ] `corepack pnpm --filter @contextia/api build` passes
-- [ ] All REST endpoints and state transitions in `FASE_1_SPEC.md` Section 7 are wired
+- [x] `corepack pnpm --filter @contextia/api typecheck` passes
+- [x] `corepack pnpm --filter @contextia/api build` passes
+- [x] All REST endpoints and state transitions in `FASE_1_SPEC.md` Section 7 are wired
 
 ---
 
