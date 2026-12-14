@@ -14,6 +14,10 @@ import { config } from '../config.js';
 import { type ContextiaDb, schema } from '../db/index.js';
 import { badRequest, conflict, notFound } from '../errors.js';
 import type { NotificationProvider } from '../notifications/provider.js';
+import {
+  renderChangesRequestedEmail,
+  renderFeedbackResolvedEmail,
+} from '../notifications/templates.js';
 
 export async function createReviewAction(
   db: ContextiaDb,
@@ -136,9 +140,16 @@ export async function createReviewAction(
       }
     }
 
+    const [story] = await tx
+      .select({ code: schema.stories.code })
+      .from(schema.stories)
+      .where(eq(schema.stories.id, record.storyId))
+      .limit(1);
+
     return {
       feedbackCode: formatFeedbackCode(commentRow.seqNumber),
       recordCode: formatRecordCode(record.seqNumber),
+      storyCode: story?.code ?? 'HU',
       reviewStatus: nextRecordReviewStatus,
       authorId: record.authorId,
       isResolved,
@@ -153,6 +164,7 @@ export async function createReviewAction(
     void notifyDeveloperOfFeedback(db, notifier, {
       projectId: project.id,
       projectSlug: project.slug,
+      storyCode: txResult.storyCode,
       recipientUserId: txResult.authorId,
       feedbackCode: txResult.feedbackCode,
       recordCode: txResult.recordCode,
@@ -176,6 +188,7 @@ async function notifyDeveloperOfFeedback(
   params: {
     projectId: string;
     projectSlug: string;
+    storyCode: string;
     recipientUserId: string;
     feedbackCode: string;
     recordCode: string;
@@ -192,18 +205,24 @@ async function notifyDeveloperOfFeedback(
 
     if (!author) return;
 
+    const rendered = renderChangesRequestedEmail({
+      appBaseUrl: config.APP_BASE_URL,
+      projectSlug: params.projectSlug,
+      storyCode: params.storyCode,
+      feedbackCode: params.feedbackCode,
+      recordCode: params.recordCode,
+      action: params.action,
+      comment: params.comment,
+    });
+
     await notifier.send({
       projectId: params.projectId,
       recipientEmail: author.email,
       eventType: 'changes_requested',
       referenceCode: params.feedbackCode,
-      subject: `[Contextia] ${params.action === 'reject' ? 'Rechazo' : 'Ajuste solicitado'} ${params.feedbackCode} (${params.recordCode})`,
-      textBody: [
-        `Proyecto: ${params.projectSlug}`,
-        `Registro: ${params.recordCode} | Feedback: ${params.feedbackCode}`,
-        `Observación: ${params.comment}`,
-        `Usa list_pending_feedback en tu agente MCP para aplicar el ajuste.`,
-      ].join('\n'),
+      subject: rendered.subject,
+      textBody: rendered.textBody,
+      htmlBody: rendered.htmlBody,
     });
   } catch {
     // Non-blocking
@@ -441,22 +460,23 @@ async function notifyReviewerOfResolution(
 
     if (!reviewer) return;
 
-    const link = `${config.APP_BASE_URL}/projects/${params.projectSlug}?record=${params.recordCode}`;
+    const rendered = renderFeedbackResolvedEmail({
+      appBaseUrl: config.APP_BASE_URL,
+      projectSlug: params.projectSlug,
+      feedbackCode: params.feedbackCode,
+      recordCode: params.recordCode,
+      resolutionNote: params.resolutionNote,
+      resolutionRecordCode: params.resolutionRecordCode,
+    });
+
     await notifier.send({
       projectId: params.projectId,
       recipientEmail: reviewer.email,
       eventType: 'feedback_resolved',
       referenceCode: params.feedbackCode,
-      subject: `[Contextia] Ajuste resuelto ${params.feedbackCode} (${params.recordCode})`,
-      textBody: [
-        `Proyecto: ${params.projectSlug}`,
-        `Feedback: ${params.feedbackCode} -> Registro: ${params.recordCode}`,
-        params.resolutionRecordCode ? `Nuevo registro: ${params.resolutionRecordCode}` : null,
-        `Nota de resolución: ${params.resolutionNote}`,
-        `Verificar ajuste: ${link}`,
-      ]
-        .filter(Boolean)
-        .join('\n'),
+      subject: rendered.subject,
+      textBody: rendered.textBody,
+      htmlBody: rendered.htmlBody,
     });
   } catch {
     // Non-blocking

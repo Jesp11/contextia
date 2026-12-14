@@ -38,12 +38,12 @@ Task 4 (@contextia/web Tailwind v4 + Router + API client)
 ## Task List
 
 ### Sub-phase 1: Backend Refinements & HTML Email Templates (Bloque 1)
-- [ ] Task 1: Add `updateNotificationPrefsSchema`, `notificationPrefs` in `/auth/me`, and `PATCH /api/v1/auth/me/notifications`
-- [ ] Task 2: Build HTML/text email templates (`templates.ts`) with XSS escaping, unit tests, and wire into `records`/`reviews` services
-- [ ] Task 3: Enrich `listRecords` (`ca_original_text`, `pull_requests`, `review_comments`, `has_release_risk`) and add API tests
+- [x] Task 1: Add `updateNotificationPrefsSchema`, `notificationPrefs` in `/auth/me`, and `PATCH /api/v1/auth/me/notifications`
+- [x] Task 2: Build HTML/text email templates (`templates.ts`) with XSS escaping, unit tests, and wire into `records`/`reviews` services
+- [x] Task 3: Enrich `listRecords` (`ca_original_text`, `pull_requests`, `review_comments`, `has_release_risk`) and add API tests
 
 ### Checkpoint 1: Backend Refinements & Email Templates
-- [ ] `@contextia/shared` and `@contextia/api` typecheck, build, and pass all unit/integration tests
+- [x] `@contextia/shared` and `@contextia/api` typecheck, build, and pass all unit/integration tests
 
 ### Sub-phase 2: Web UI Foundation & Auth Shell (Bloque 2)
 - [ ] Task 4: Install Tailwind CSS v4, React Router, and `lucide-react` in `@contextia/web` and create typed API client (`src/lib/api.ts`)

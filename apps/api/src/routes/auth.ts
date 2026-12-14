@@ -1,4 +1,8 @@
-import { loginSchema, registerUserSchema } from '@contextia/shared';
+import {
+  loginSchema,
+  registerUserSchema,
+  updateNotificationPrefsSchema,
+} from '@contextia/shared';
 import { eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import {
@@ -107,16 +111,23 @@ export function registerAuthRoutes(app: FastifyInstance, db: ContextiaDb): void 
 
   app.get('/api/v1/auth/me', { preHandler: requireAuth }, async (request, reply) => {
     const user = request.authUser!;
-    const memberships = await db
-      .select({
-        projectId: schema.projects.id,
-        slug: schema.projects.slug,
-        name: schema.projects.name,
-        role: schema.projectMembers.role,
-      })
-      .from(schema.projectMembers)
-      .innerJoin(schema.projects, eq(schema.projectMembers.projectId, schema.projects.id))
-      .where(eq(schema.projectMembers.userId, user.id));
+    const [[userRow], memberships] = await Promise.all([
+      db
+        .select({ notificationPrefs: schema.users.notificationPrefs })
+        .from(schema.users)
+        .where(eq(schema.users.id, user.id))
+        .limit(1),
+      db
+        .select({
+          projectId: schema.projects.id,
+          slug: schema.projects.slug,
+          name: schema.projects.name,
+          role: schema.projectMembers.role,
+        })
+        .from(schema.projectMembers)
+        .innerJoin(schema.projects, eq(schema.projectMembers.projectId, schema.projects.id))
+        .where(eq(schema.projectMembers.userId, user.id)),
+    ]);
 
     return reply.status(200).send({
       user: {
@@ -125,8 +136,43 @@ export function registerAuthRoutes(app: FastifyInstance, db: ContextiaDb): void 
         email: user.email,
         globalRole: user.globalRole,
         authMethod: user.authMethod,
+        notificationPrefs: userRow?.notificationPrefs ?? {
+          email_on_deviation: true,
+          email_on_release_alert: true,
+        },
       },
       projects: memberships,
     });
   });
+
+  app.patch(
+    '/api/v1/auth/me/notifications',
+    { preHandler: requireAuth },
+    async (request, reply) => {
+      const user = request.authUser!;
+      const input = updateNotificationPrefsSchema.parse(request.body);
+
+      const [existing] = await db
+        .select({ notificationPrefs: schema.users.notificationPrefs })
+        .from(schema.users)
+        .where(eq(schema.users.id, user.id))
+        .limit(1);
+
+      const merged = {
+        email_on_deviation:
+          input.email_on_deviation ?? existing?.notificationPrefs?.email_on_deviation ?? true,
+        email_on_release_alert:
+          input.email_on_release_alert ??
+          existing?.notificationPrefs?.email_on_release_alert ??
+          true,
+      };
+
+      await db
+        .update(schema.users)
+        .set({ notificationPrefs: merged })
+        .where(eq(schema.users.id, user.id));
+
+      return reply.status(200).send({ notificationPrefs: merged });
+    },
+  );
 }

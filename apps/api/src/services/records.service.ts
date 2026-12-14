@@ -1,9 +1,11 @@
 import {
+  type DeploymentEnvironment,
   formatFeedbackCode,
   formatRecordCode,
   type ListRecordsQueryInput,
   parseRecordCode,
   type RecordContextEventInput,
+  type RecordReviewStatus,
   type SearchContextHistoryInput,
 } from '@contextia/shared';
 import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
@@ -12,6 +14,41 @@ import { config } from '../config.js';
 import { type ContextiaDb, schema } from '../db/index.js';
 import { badRequest, notFound } from '../errors.js';
 import type { NotificationProvider } from '../notifications/provider.js';
+import { renderDeviationPendingEmail } from '../notifications/templates.js';
+
+const RELEASE_PROTECTED_ENVS = new Set<DeploymentEnvironment>(['qa', 'staging', 'prod']);
+const UNAPPROVED_REVIEW_STATUSES = new Set<RecordReviewStatus>([
+  'pending_review',
+  'changes_requested',
+  'rejected',
+]);
+
+/** Returns true if an unapproved record already touches a protected release branch or environment. */
+export function computeReleaseRisk(params: {
+  reviewStatus: RecordReviewStatus;
+  branchEnvMap: Record<string, DeploymentEnvironment>;
+  pullRequests: Array<{ pr_state: string; base_branch: string | null }>;
+  deployments: Array<{ environment: string; deployment_status: string }>;
+}): boolean {
+  if (!UNAPPROVED_REVIEW_STATUSES.has(params.reviewStatus)) {
+    return false;
+  }
+
+  const hasProtectedDeployment = params.deployments.some(
+    (d) =>
+      d.deployment_status === 'active' &&
+      RELEASE_PROTECTED_ENVS.has(d.environment as DeploymentEnvironment),
+  );
+  if (hasProtectedDeployment) {
+    return true;
+  }
+
+  return params.pullRequests.some((pr) => {
+    if (pr.pr_state === 'closed' || !pr.base_branch) return false;
+    const mappedEnv = params.branchEnvMap[pr.base_branch];
+    return mappedEnv ? RELEASE_PROTECTED_ENVS.has(mappedEnv) : false;
+  });
+}
 
 export async function recordContextEvent(
   db: ContextiaDb,
@@ -193,6 +230,7 @@ export async function recordContextEvent(
       summary: input.summary,
       expectedBehavior: input.expected_behavior ?? null,
       actualBehavior: input.actual_behavior,
+      rationale: input.rationale,
     });
   }
 
@@ -216,6 +254,7 @@ async function notifyReviewersOfPendingRecord(
     summary: string;
     expectedBehavior: string | null;
     actualBehavior: string;
+    rationale?: string;
   },
 ): Promise<void> {
   try {
@@ -233,8 +272,17 @@ async function notifyReviewersOfPendingRecord(
         ),
       );
 
-    const link = `${config.APP_BASE_URL}/projects/${params.projectSlug}?record=${params.recordCode}`;
-    const caLabel = params.caCode ? ` (${params.caCode})` : '';
+    const rendered = renderDeviationPendingEmail({
+      appBaseUrl: config.APP_BASE_URL,
+      projectSlug: params.projectSlug,
+      recordCode: params.recordCode,
+      storyCode: params.storyCode,
+      caCode: params.caCode,
+      summary: params.summary,
+      expectedBehavior: params.expectedBehavior,
+      actualBehavior: params.actualBehavior,
+      rationale: params.rationale,
+    });
 
     await Promise.all(
       reviewers
@@ -245,17 +293,9 @@ async function notifyReviewersOfPendingRecord(
             recipientEmail: r.email,
             eventType: 'deviation_pending',
             referenceCode: params.recordCode,
-            subject: `[Contextia] Validación pendiente ${params.recordCode} — ${params.storyCode}${caLabel}`,
-            textBody: [
-              `Proyecto: ${params.projectSlug}`,
-              `Historia: ${params.storyCode}${caLabel}`,
-              `Resumen: ${params.summary}`,
-              params.expectedBehavior ? `Esperado: ${params.expectedBehavior}` : null,
-              `Implementado: ${params.actualBehavior}`,
-              `Revisar y dictaminar: ${link}`,
-            ]
-              .filter(Boolean)
-              .join('\n'),
+            subject: rendered.subject,
+            textBody: rendered.textBody,
+            htmlBody: rendered.htmlBody,
           }),
         ),
     );
@@ -409,6 +449,7 @@ export async function listRecords(
       record: schema.contextRecords,
       storyCode: schema.stories.code,
       caCode: schema.caItems.caCode,
+      caOriginalText: schema.caItems.originalText,
       authorName: schema.users.name,
     })
     .from(schema.contextRecords)
@@ -422,28 +463,44 @@ export async function listRecords(
   const hydrated = await hydrateRecordsMetadata(
     db,
     rows.map((r) => r.record),
+    { includePrsAndComments: true },
   );
 
-  return rows.map((row) => ({
-    id: row.record.id,
-    record_code: formatRecordCode(row.record.seqNumber),
-    story_code: row.storyCode,
-    ca_code: row.caCode ?? null,
-    record_type: row.record.recordType,
-    origin_environment: row.record.originEnvironment,
-    module_name: row.record.moduleName,
-    summary: row.record.summary,
-    expected_behavior: row.record.expectedBehavior,
-    actual_behavior: row.record.actualBehavior,
-    rationale: row.record.rationale,
-    lifecycle_status: row.record.lifecycleStatus,
-    review_status: row.record.reviewStatus,
-    author_name: row.authorName ?? null,
-    agent_identifier: row.record.agentIdentifier,
-    deployments: hydrated.deploymentsByRecord.get(row.record.id) ?? [],
-    evidences: hydrated.evidencesByRecord.get(row.record.id) ?? [],
-    created_at: row.record.createdAt,
-  }));
+  return rows.map((row) => {
+    const deployments = hydrated.deploymentsByRecord.get(row.record.id) ?? [];
+    const pullRequests = hydrated.pullRequestsByRecord.get(row.record.id) ?? [];
+
+    return {
+      id: row.record.id,
+      record_code: formatRecordCode(row.record.seqNumber),
+      story_code: row.storyCode,
+      ca_code: row.caCode ?? null,
+      ca_original_text: row.caOriginalText ?? null,
+      record_type: row.record.recordType,
+      origin_environment: row.record.originEnvironment,
+      module_name: row.record.moduleName,
+      summary: row.record.summary,
+      expected_behavior: row.record.expectedBehavior,
+      actual_behavior: row.record.actualBehavior,
+      rationale: row.record.rationale,
+      env_conditions: row.record.envConditions,
+      lifecycle_status: row.record.lifecycleStatus,
+      review_status: row.record.reviewStatus,
+      has_release_risk: computeReleaseRisk({
+        reviewStatus: row.record.reviewStatus,
+        branchEnvMap: project.branchEnvMap,
+        pullRequests,
+        deployments,
+      }),
+      author_name: row.authorName ?? null,
+      agent_identifier: row.record.agentIdentifier,
+      deployments,
+      evidences: hydrated.evidencesByRecord.get(row.record.id) ?? [],
+      pull_requests: pullRequests,
+      review_comments: hydrated.commentsByRecord.get(row.record.id) ?? [],
+      created_at: row.record.createdAt,
+    };
+  });
 }
 
 export async function getRecordDetail(
@@ -545,13 +602,14 @@ export async function getRecordDetail(
 async function hydrateRecordsMetadata(
   db: ContextiaDb,
   records: (typeof schema.contextRecords.$inferSelect)[],
+  options: { includePrsAndComments?: boolean } = {},
 ) {
   const recordIds = records.map((r) => r.id);
   const supersededIds = records
     .map((r) => r.supersededBy)
     .filter((id): id is string => Boolean(id));
 
-  const [evidences, deployments, supersededRows] = await Promise.all([
+  const [evidences, deployments, supersededRows, pullRequests, comments] = await Promise.all([
     recordIds.length === 0
       ? []
       : db
@@ -573,6 +631,23 @@ async function hydrateRecordsMetadata(
           })
           .from(schema.contextRecords)
           .where(inArray(schema.contextRecords.id, supersededIds)),
+    !options.includePrsAndComments || recordIds.length === 0
+      ? []
+      : db
+          .select()
+          .from(schema.recordPullRequests)
+          .where(inArray(schema.recordPullRequests.recordId, recordIds)),
+    !options.includePrsAndComments || recordIds.length === 0
+      ? []
+      : db
+          .select({
+            comment: schema.reviewComments,
+            authorName: schema.users.name,
+          })
+          .from(schema.reviewComments)
+          .leftJoin(schema.users, eq(schema.reviewComments.authorId, schema.users.id))
+          .where(inArray(schema.reviewComments.recordId, recordIds))
+          .orderBy(asc(schema.reviewComments.createdAt)),
   ]);
 
   const evidencesByRecord = new Map<
@@ -609,5 +684,54 @@ async function hydrateRecordsMetadata(
     supersededSeqById.set(s.id, formatRecordCode(s.seqNumber));
   }
 
-  return { evidencesByRecord, deploymentsByRecord, supersededSeqById };
+  const pullRequestsByRecord = new Map<
+    string,
+    { pr_number: number; pr_url: string; pr_state: string; base_branch: string | null }[]
+  >();
+  for (const pr of pullRequests) {
+    const list = pullRequestsByRecord.get(pr.recordId) ?? [];
+    list.push({
+      pr_number: pr.prNumber,
+      pr_url: pr.prUrl,
+      pr_state: pr.prState,
+      base_branch: pr.baseBranch,
+    });
+    pullRequestsByRecord.set(pr.recordId, list);
+  }
+
+  const commentsByRecord = new Map<
+    string,
+    {
+      feedback_code: string;
+      author_name: string | null;
+      author_role: string;
+      action: string;
+      comment: string;
+      is_resolved: boolean;
+      resolution_note: string | null;
+      created_at: Date;
+    }[]
+  >();
+  for (const c of comments) {
+    const list = commentsByRecord.get(c.comment.recordId) ?? [];
+    list.push({
+      feedback_code: formatFeedbackCode(c.comment.seqNumber),
+      author_name: c.authorName ?? null,
+      author_role: c.comment.authorRole,
+      action: c.comment.action,
+      comment: c.comment.comment,
+      is_resolved: c.comment.isResolved,
+      resolution_note: c.comment.resolutionNote,
+      created_at: c.comment.createdAt,
+    });
+    commentsByRecord.set(c.comment.recordId, list);
+  }
+
+  return {
+    evidencesByRecord,
+    deploymentsByRecord,
+    supersededSeqById,
+    pullRequestsByRecord,
+    commentsByRecord,
+  };
 }

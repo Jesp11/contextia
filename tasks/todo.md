@@ -10,12 +10,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Add the shared Zod schema for notification preferences in `@contextia/shared`, expose `notificationPrefs` in `GET /api/v1/auth/me`, and implement `PATCH /api/v1/auth/me/notifications` to persist updates in `users.notification_prefs`.
 
 **Acceptance criteria:**
-- [ ] `packages/shared/src/schemas.ts` exports `updateNotificationPrefsSchema` and `UpdateNotificationPrefsInput`.
-- [ ] `GET /api/v1/auth/me` includes `notificationPrefs` inside `user`.
-- [ ] `PATCH /api/v1/auth/me/notifications` merges partial flags with existing `users.notification_prefs` and requires authentication (`401` unauthenticated).
+- [x] `packages/shared/src/schemas.ts` exports `updateNotificationPrefsSchema` and `UpdateNotificationPrefsInput`.
+- [x] `GET /api/v1/auth/me` includes `notificationPrefs` inside `user`.
+- [x] `PATCH /api/v1/auth/me/notifications` merges partial flags with existing `users.notification_prefs` and requires authentication (`401` unauthenticated).
 
 **Verification:**
-- [ ] Build & typecheck pass: `corepack pnpm --filter @contextia/shared build && corepack pnpm --filter @contextia/api typecheck`
+- [x] Build & typecheck pass: `corepack pnpm --filter @contextia/shared build && corepack pnpm --filter @contextia/api typecheck`
 
 **Dependencies:** None
 
@@ -32,12 +32,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Create `apps/api/src/notifications/templates.ts` rendering clean inline-CSS HTML and plain-text bodies with deep links for `deviation_pending`, `release_alert`, `changes_requested`, and `feedback_resolved`, add unit tests for escaping/links, and wire them into `records.service.ts` and `reviews.service.ts`.
 
 **Acceptance criteria:**
-- [ ] `templates.ts` escapes all dynamic values (`<`, `>`, `&`, `"`, `'`) before HTML interpolation and uses exact Fase 2 deep links (`/projects/:slug/inbox?record=CTX-xx` and `/projects/:slug/stories/:code`).
-- [ ] `records.service.ts` and `reviews.service.ts` send both `textBody` and `htmlBody` via the templates.
-- [ ] `apps/api/src/notifications/__tests__/templates.test.ts` (or `src/__tests__/templates.test.ts`) verifies all 4 templates and XSS escaping.
+- [x] `templates.ts` escapes all dynamic values (`<`, `>`, `&`, `"`, `'`) before HTML interpolation and uses exact Fase 2 deep links (`/projects/:slug/inbox?record=CTX-xx` and `/projects/:slug/stories/:code`).
+- [x] `records.service.ts` and `reviews.service.ts` send both `textBody` and `htmlBody` via the templates.
+- [x] `apps/api/src/notifications/__tests__/templates.test.ts` (or `src/__tests__/templates.test.ts`) verifies all 4 templates and XSS escaping.
 
 **Verification:**
-- [ ] Build & test pass: `corepack pnpm --filter @contextia/api build && corepack pnpm --filter @contextia/api test`
+- [x] Build & test pass: `corepack pnpm --filter @contextia/api build && corepack pnpm --filter @contextia/api test`
 
 **Dependencies:** Task 1
 
@@ -56,12 +56,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Update `listRecords` in `records.service.ts` to batch-hydrate `ca_original_text`, `pull_requests[]`, `review_comments[]`, and compute `has_release_risk` against `project.branchEnvMap` and `record_deployments`, avoiding N+1 queries from the PO Inbox, and add HTTP tests in `app.test.ts`.
 
 **Acceptance criteria:**
-- [ ] `GET /api/v1/projects/:slug/records` returns `ca_original_text`, `pull_requests[]`, `review_comments[]`, and `has_release_risk` on every record.
-- [ ] `has_release_risk` is `true` only when `review_status` is `pending_review | changes_requested | rejected` and a linked PR/deployment targets `qa`, `staging`, or `prod`.
-- [ ] `apps/api/src/__tests__/app.test.ts` verifies `401` on `PATCH /api/v1/auth/me/notifications` and exercises the enriched response / helper logic cleanly.
+- [x] `GET /api/v1/projects/:slug/records` returns `ca_original_text`, `pull_requests[]`, `review_comments[]`, and `has_release_risk` on every record.
+- [x] `has_release_risk` is `true` only when `review_status` is `pending_review | changes_requested | rejected` and a linked PR/deployment targets `qa`, `staging`, or `prod`.
+- [x] `apps/api/src/__tests__/app.test.ts` verifies `401` on `PATCH /api/v1/auth/me/notifications` and exercises the enriched response / helper logic cleanly.
 
 **Verification:**
-- [ ] Tests pass: `corepack pnpm --filter @contextia/shared test && corepack pnpm --filter @contextia/api test`
+- [x] Tests pass: `corepack pnpm --filter @contextia/shared test && corepack pnpm --filter @contextia/api test`
 
 **Dependencies:** Task 2
 
@@ -74,8 +74,8 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 1-3 (Backend Refinements & Email Templates)
-- [ ] `corepack pnpm --filter @contextia/shared typecheck && corepack pnpm --filter @contextia/shared build && corepack pnpm --filter @contextia/shared test` pass
-- [ ] `corepack pnpm --filter @contextia/api typecheck && corepack pnpm --filter @contextia/api build && corepack pnpm --filter @contextia/api test` pass
+- [x] `corepack pnpm --filter @contextia/shared typecheck && corepack pnpm --filter @contextia/shared build && corepack pnpm --filter @contextia/shared test` pass
+- [x] `corepack pnpm --filter @contextia/api typecheck && corepack pnpm --filter @contextia/api build && corepack pnpm --filter @contextia/api test` pass
 
 ---
 
