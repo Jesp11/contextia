@@ -53,12 +53,12 @@ Task 4 (@contextia/web Tailwind v4 + Router + API client)
 - [x] `@contextia/web` typechecks and builds cleanly with login/routing shell
 
 ### Sub-phase 3: PO Inbox & Tokens Management (Bloque 3)
-- [ ] Task 6: Create `StatusBadges` and `RecordCard` (side-by-side comparison, evidences/PRs, `FB-xx` thread, 1-click RBAC actions)
-- [ ] Task 7: Implement `InboxPage` (`/projects/:slug/inbox` with status/story/env/text filters, release banner, and `?record=CTX-xx` deep link)
-- [ ] Task 8: Implement `TokensPage` (`/tokens` with token creation, one-time copy + MCP snippet, revocation, and email preference toggles)
+- [x] Task 6: Create `StatusBadges` and `RecordCard` (side-by-side comparison, evidences/PRs, `FB-xx` thread, 1-click RBAC actions)
+- [x] Task 7: Implement `InboxPage` (`/projects/:slug/inbox` with status/story/env/text filters, release banner, and `?record=CTX-xx` deep link)
+- [x] Task 8: Implement `TokensPage` (`/tokens` with token creation, one-time copy + MCP snippet, revocation, and email preference toggles)
 
 ### Checkpoint 3: PO Inbox & Tokens Management
-- [ ] `@contextia/web` typechecks and builds cleanly with Inbox and Tokens flows complete
+- [x] `@contextia/web` typechecks and builds cleanly with Inbox and Tokens flows complete
 
 ### Sub-phase 4: Stories, Markdown Importer & HU Detail (Bloque 4)
 - [ ] Task 9: Implement pure `storyMarkdownParser.ts` and unit tests

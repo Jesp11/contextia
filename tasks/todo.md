@@ -139,12 +139,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Build reusable domain status/environment badges (`StatusBadges.tsx`) and the `RecordCard.tsx` component displaying `CTX-xx` metadata, side-by-side **CA Original vs. Implementación Real**, rationale, evidence/PR links, `FB-xx` review comment history, and RBAC-gated action controls.
 
 **Acceptance criteria:**
-- [ ] `RecordCard` compares `ca_original_text || expected_behavior` vs. `actual_behavior` side-by-side in two clear columns without raw code noise.
-- [ ] `po` / `tech_lead` / `admin` see **Aprobar Cambio**, **Solicitar Ajuste**, and **Rechazar** (with inline required comment validation for reject/request changes); `dev` sees **Responder**; `viewer` sees read-only view.
-- [ ] Highlight state activates cleanly when `isHighlighted` matches a `?record=CTX-xx` deep link.
+- [x] `RecordCard` compares `ca_original_text || expected_behavior` vs. `actual_behavior` side-by-side in two clear columns without raw code noise.
+- [x] `po` / `tech_lead` / `admin` see **Aprobar Cambio**, **Solicitar Ajuste**, and **Rechazar** (with inline required comment validation for reject/request changes); `dev` sees **Responder**; `viewer` sees read-only view.
+- [x] Highlight state activates cleanly when `isHighlighted` matches a `?record=CTX-xx` deep link.
 
 **Verification:**
-- [ ] Typecheck passes: `corepack pnpm --filter @contextia/web typecheck`
+- [x] Typecheck passes: `corepack pnpm --filter @contextia/web typecheck`
 
 **Dependencies:** Task 5
 
@@ -161,12 +161,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Build the PO/Tech Lead Validation Inbox (`src/pages/InboxPage.tsx`) featuring quick status tabs (`pending_review` default, `changes_requested`, `approved`, `rejected`, `all`), story/environment/search filters, release-risk alert banner, and `?record=CTX-xx` deep-link resolution.
 
 **Acceptance criteria:**
-- [ ] Release alert banner appears whenever records have `has_release_risk === true` and lets the user filter directly to them.
-- [ ] Deep linking `/projects/:slug/inbox?record=CTX-12` locates, scrolls to, and highlights `CTX-12` (switching out of `pending_review` filter if needed).
-- [ ] Submitting a review decision invalidates TanStack Query caches so counts and statuses update immediately.
+- [x] Release alert banner appears whenever records have `has_release_risk === true` and lets the user filter directly to them.
+- [x] Deep linking `/projects/:slug/inbox?record=CTX-12` locates, scrolls to, and highlights `CTX-12` (switching out of `pending_review` filter if needed).
+- [x] Submitting a review decision invalidates TanStack Query caches so counts and statuses update immediately.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
 
 **Dependencies:** Task 6
 
@@ -183,12 +183,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Build `/tokens` (`src/pages/TokensPage.tsx`) allowing developers to create personal MCP API tokens (`ctx_live_...`), copy the one-time `plain_token` + ready-to-paste MCP client JSON snippet, revoke existing tokens, and toggle email notification preferences via `PATCH /api/v1/auth/me/notifications`.
 
 **Acceptance criteria:**
-- [ ] Creating a token renders a one-time reveal banner with copy button for `plain_token` and MCP configuration JSON (`url: "<origin>/mcp"`, `Authorization: Bearer ...`).
-- [ ] Token table displays `name`, `tokenPrefix`, `scopes`, `lastUsedAt`, `expiresAt`, status, and **Revocar** action.
-- [ ] Notification toggles (`email_on_deviation`, `email_on_release_alert`) persist via `PATCH /api/v1/auth/me/notifications`.
+- [x] Creating a token renders a one-time reveal banner with copy button for `plain_token` and MCP configuration JSON (`url: "<origin>/mcp"`, `Authorization: Bearer ...`).
+- [x] Token table displays `name`, `tokenPrefix`, `scopes`, `lastUsedAt`, `expiresAt`, status, and **Revocar** action.
+- [x] Notification toggles (`email_on_deviation`, `email_on_release_alert`) persist via `PATCH /api/v1/auth/me/notifications`.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
 
 **Dependencies:** Task 5
 
@@ -201,8 +201,8 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 6-8 (PO Inbox & Tokens Management)
-- [ ] `corepack pnpm --filter @contextia/web typecheck` passes
-- [ ] `corepack pnpm --filter @contextia/web build` passes
+- [x] `corepack pnpm --filter @contextia/web typecheck` passes
+- [x] `corepack pnpm --filter @contextia/web build` passes
 
 ---
 

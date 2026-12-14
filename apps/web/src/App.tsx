@@ -1,7 +1,9 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { AuthProvider, RequireAuth, useAuth } from './lib/auth';
+import { InboxPage } from './pages/InboxPage';
 import { LoginPage } from './pages/LoginPage';
+import { TokensPage } from './pages/TokensPage';
 
 function HomeRedirect() {
   const { projects, isLoading } = useAuth();
@@ -56,7 +58,7 @@ export function App() {
           element={
             <RequireAuth>
               <Layout>
-                <PlaceholderView title="Bandeja PO (Bloque 3)" />
+                <InboxPage />
               </Layout>
             </RequireAuth>
           }
@@ -86,7 +88,7 @@ export function App() {
           element={
             <RequireAuth>
               <Layout>
-                <PlaceholderView title="Tokens MCP (Bloque 3)" />
+                <TokensPage />
               </Layout>
             </RequireAuth>
           }
