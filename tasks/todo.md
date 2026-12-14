@@ -92,13 +92,13 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Initialize the `@contextia/api` package with Fastify, Drizzle ORM, `pg`, `@modelcontextprotocol/sdk`, and `nodemailer`, plus Zod-validated runtime configuration and a PostgreSQL connection pool module.
 
 **Acceptance criteria:**
-- [ ] `apps/api/package.json` and `tsconfig.json` build clean ESM output into `dist/` referencing `@contextia/shared`.
-- [ ] `src/config.ts` parses and validates environment variables with safe defaults for development and test modes.
-- [ ] `src/db/index.ts` exports a configured `pg.Pool`, Drizzle `db` instance, and `closeDb()` helper.
+- [x] `apps/api/package.json` and `tsconfig.json` build clean ESM output into `dist/` referencing `@contextia/shared`.
+- [x] `src/config.ts` parses and validates environment variables with safe defaults for development and test modes.
+- [x] `src/db/index.ts` exports a configured `pg.Pool`, Drizzle `db` instance, and `closeDb()` helper.
 
 **Verification:**
-- [ ] Typecheck passes: `corepack pnpm --filter @contextia/api typecheck`
-- [ ] Manual check: Verify `@modelcontextprotocol/sdk` Streamable HTTP exports exist in installed `node_modules`.
+- [x] Typecheck passes: `corepack pnpm --filter @contextia/api typecheck`
+- [x] Manual check: Verify `@modelcontextprotocol/sdk` Streamable HTTP exports exist in installed `node_modules`.
 
 **Dependencies:** Task 3
 
@@ -118,12 +118,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Author `apps/api/src/db/schema.ts` defining all 13 PostgreSQL tables, enums, foreign keys, unique constraints (`(project_id, seq_number)`, `(project_id, code)`, `(story_id, ca_code)`), atomic sequence columns on `projects`, and the `search_vector` column on `context_records`.
 
 **Acceptance criteria:**
-- [ ] All 13 tables from `FASE_1_SPEC.md` Section 5.1 (`projects`, `users`, `project_members`, `api_tokens`, `stories`, `ca_items`, `context_records`, `evidence_links`, `record_pull_requests`, `record_deployments`, `review_comments`, `webhook_events`, `notification_logs`) are modeled accurately.
-- [ ] `projects` includes `next_record_seq` and `next_feedback_seq` integer counters.
-- [ ] `context_records` includes `seq_number`, `search_vector` (`tsvector`), GIN index, and composite lookup indexes.
+- [x] All 13 tables from `FASE_1_SPEC.md` Section 5.1 (`projects`, `users`, `project_members`, `api_tokens`, `stories`, `ca_items`, `context_records`, `evidence_links`, `record_pull_requests`, `record_deployments`, `review_comments`, `webhook_events`, `notification_logs`) are modeled accurately.
+- [x] `projects` includes `next_record_seq` and `next_feedback_seq` integer counters.
+- [x] `context_records` includes `seq_number`, `search_vector` (`tsvector`), GIN index, and composite lookup indexes.
 
 **Verification:**
-- [ ] Typecheck passes: `corepack pnpm --filter @contextia/api typecheck`
+- [x] Typecheck passes: `corepack pnpm --filter @contextia/api typecheck`
 
 **Dependencies:** Task 4
 
@@ -139,13 +139,13 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Create the deterministic initial Drizzle SQL migration (`0000_initial.sql` + `meta/_journal.json`) including the generated `tsvector` (`simple` + `spanish`) column and GIN index, along with `migrate.ts` and an idempotent `seed.ts`.
 
 **Acceptance criteria:**
-- [ ] `apps/api/drizzle/0000_initial.sql` creates all enums, 13 tables, constraints, GIN index, and `GENERATED ALWAYS AS (...) STORED` `search_vector` column.
-- [ ] `src/db/migrate.ts` runs Drizzle migrations cleanly as a standalone script (`node dist/db/migrate.js`) and exits non-zero on failure.
-- [ ] `src/db/seed.ts` idempotently ensures the bootstrap admin user, a `demo-project` with `po` membership, and a sample story if none exists.
+- [x] `apps/api/drizzle/0000_initial.sql` creates all enums, 13 tables, constraints, GIN index, and `GENERATED ALWAYS AS (...) STORED` `search_vector` column.
+- [x] `src/db/migrate.ts` runs Drizzle migrations cleanly as a standalone script (`node dist/db/migrate.js`) and exits non-zero on failure.
+- [x] `src/db/seed.ts` idempotently ensures the bootstrap admin user, a `demo-project` with `po` membership, and a sample story if none exists.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/api build`
-- [ ] Manual check: Cross-check `0000_initial.sql` columns and constraints against `schema.ts` and `FASE_1_SPEC.md`.
+- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
+- [x] Manual check: Cross-check `0000_initial.sql` columns and constraints against `schema.ts` and `FASE_1_SPEC.md`.
 
 **Dependencies:** Task 5
 
@@ -161,9 +161,9 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 4-6 (Database Layer & Migrations)
-- [ ] `corepack pnpm --filter @contextia/api typecheck` passes
-- [ ] `corepack pnpm --filter @contextia/api build` passes
-- [ ] All 13 tables, `tsvector` + GIN index, `migrate.ts`, and `seed.ts` align with `FASE_1_SPEC.md` Section 5
+- [x] `corepack pnpm --filter @contextia/api typecheck` passes
+- [x] `corepack pnpm --filter @contextia/api build` passes
+- [x] All 13 tables, `tsvector` + GIN index, `migrate.ts`, and `seed.ts` align with `FASE_1_SPEC.md` Section 5
 
 ---
 

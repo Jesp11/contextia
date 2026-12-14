@@ -53,12 +53,12 @@ Task 1 (Monorepo root & env)
 - [x] `@contextia/shared` compiles clean (`typecheck` + `build`) and unit tests pass
 
 ### Sub-phase 2: Database Layer & Migrations
-- [ ] Task 4: Bootstrap `@contextia/api` package, configuration loader, and Postgres pool
-- [ ] Task 5: Define Drizzle schema for all 13 tables, enums, and indexes
-- [ ] Task 6: Add initial SQL migration (`tsvector` + GIN) and `migrate` / `seed` scripts
+- [x] Task 4: Bootstrap `@contextia/api` package, configuration loader, and Postgres pool
+- [x] Task 5: Define Drizzle schema for all 13 tables, enums, and indexes
+- [x] Task 6: Add initial SQL migration (`tsvector` + GIN) and `migrate` / `seed` scripts
 
 ### Checkpoint 2: Database Layer & Migrations
-- [ ] Schema typechecks cleanly and `0000_initial.sql` matches all 13 tables from `FASE_1_SPEC.md`
+- [x] Schema typechecks cleanly and `0000_initial.sql` matches all 13 tables from `FASE_1_SPEC.md`
 
 ### Sub-phase 3: Auth, Core App Shell & Notifications Base
 - [ ] Task 7: Implement `scrypt` password hashing, signed `HttpOnly` cookies, and `ctx_live_` token helpers + unit tests
