@@ -7,14 +7,14 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel dev",
-    "dev:api": "pnpm --filter @contextia/api dev",
-    "dev:web": "pnpm --filter @contextia/web dev",
-    "build": "pnpm --filter @contextia/shared build && pnpm --filter @contextia/api build && pnpm --filter @contextia/web build",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "db:generate": "pnpm --filter @contextia/api db:generate",
-    "db:migrate": "pnpm --filter @contextia/api db:migrate",
-    "db:seed": "pnpm --filter @contextia/api db:seed"
+    "dev": "corepack pnpm -r --parallel dev",
+    "dev:api": "corepack pnpm --filter @contextia/api dev",
+    "dev:web": "corepack pnpm --filter @contextia/web dev",
+    "build": "corepack pnpm --filter @contextia/shared build && corepack pnpm --filter @contextia/api build && corepack pnpm --filter @contextia/web build",
+    "typecheck": "corepack pnpm -r typecheck",
+    "test": "corepack pnpm -r test",
+    "db:generate": "corepack pnpm --filter @contextia/api db:generate",
+    "db:migrate": "corepack pnpm --filter @contextia/api db:migrate",
+    "db:seed": "corepack pnpm --filter @contextia/api db:seed"
   }
 }

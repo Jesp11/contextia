@@ -406,12 +406,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Scaffold `apps/web` with Vite, React 19, TypeScript, and TanStack Query to serve as the Fase 1 minimal shell checking `/api/health` and proxying `/api`, `/mcp`, and `/webhooks` in dev mode.
 
 **Acceptance criteria:**
-- [ ] `apps/web/vite.config.ts` proxies `/api/health` → `/health`, `/api`, `/mcp`, and `/webhooks` to `http://127.0.0.1:3000`.
-- [ ] `src/App.tsx` queries `/api/health` via TanStack Query and renders API/DB status cleanly.
-- [ ] `corepack pnpm --filter @contextia/web typecheck` and `build` succeed cleanly.
+- [x] `apps/web/vite.config.ts` proxies `/api/health` → `/health`, `/api`, `/mcp`, and `/webhooks` to `http://127.0.0.1:3000`.
+- [x] `src/App.tsx` queries `/api/health` via TanStack Query and renders API/DB status cleanly.
+- [x] `corepack pnpm --filter @contextia/web typecheck` and `build` succeed cleanly.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
 
 **Dependencies:** Task 1
 
@@ -432,12 +432,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Create production-ready multi-stage Dockerfiles for `api` and `web`, Nginx reverse-proxy configuration (`/api/`, `/mcp` with `proxy_buffering off`, `/webhooks/`, SPA fallback), `.dockerignore`, `docker-compose.yml`, and `docker-compose.dev.yml`.
 
 **Acceptance criteria:**
-- [ ] `apps/api/Dockerfile` runs as non-root `node`, executes optional `dist/db/migrate.js`, and defines a `/health` `HEALTHCHECK`.
-- [ ] `apps/web/Dockerfile` + `nginx.conf` serve static Vite build and proxy `/api/health`, `/api/`, `/mcp` (`proxy_buffering off`), and `/webhooks/`.
-- [ ] `docker-compose.yml` orchestrates `postgres`, `api`, `web`, and `mailpit` (`--profile dev`); `docker-compose.dev.yml` exposes `5432` and `3000` for local dev.
+- [x] `apps/api/Dockerfile` runs as non-root `node`, executes optional `dist/db/migrate.js`, and defines a `/health` `HEALTHCHECK`.
+- [x] `apps/web/Dockerfile` + `nginx.conf` serve static Vite build and proxy `/api/health`, `/api/`, `/mcp` (`proxy_buffering off`), and `/webhooks/`.
+- [x] `docker-compose.yml` orchestrates `postgres`, `api`, `web`, and `mailpit` (`--profile dev`); `docker-compose.dev.yml` exposes `5432` and `3000` for local dev.
 
 **Verification:**
-- [ ] Compose syntax valid: `docker compose config --quiet && docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet`
+- [x] Compose syntax valid: `docker compose config --quiet && docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet`
 
 **Dependencies:** Task 9, Task 16
 
@@ -454,8 +454,8 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 16-17 (Fase 1 Definition of Done)
-- [ ] `corepack pnpm typecheck` passes across all workspace packages
-- [ ] `corepack pnpm build` succeeds across all workspace packages
-- [ ] `corepack pnpm test` passes across all workspace packages
-- [ ] `docker compose config` and `docker compose -f docker-compose.yml -f docker-compose.dev.yml config` pass
-- [ ] Ready for PR / human review against `docs/FASE_1_SPEC.md` Section 10
+- [x] `corepack pnpm typecheck` passes across all workspace packages
+- [x] `corepack pnpm build` succeeds across all workspace packages
+- [x] `corepack pnpm test` passes across all workspace packages
+- [x] `docker compose config` and `docker compose -f docker-compose.yml -f docker-compose.dev.yml config` pass
+- [x] Ready for PR / human review against `docs/FASE_1_SPEC.md` Section 10

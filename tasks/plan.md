@@ -85,13 +85,13 @@ Task 1 (Monorepo root & env)
 - [x] `@contextia/shared` and `@contextia/api` tests pass without errors
 
 ### Sub-phase 6: Web Shell & Full Dockerization
-- [ ] Task 16: Create minimal `@contextia/web` React + Vite + TanStack Query health shell
-- [ ] Task 17: Add multi-stage Dockerfiles, `nginx.conf`, `.dockerignore`, and Docker Compose files
+- [x] Task 16: Create minimal `@contextia/web` React + Vite + TanStack Query health shell
+- [x] Task 17: Add multi-stage Dockerfiles, `nginx.conf`, `.dockerignore`, and Docker Compose files
 
 ### Checkpoint 6: Fase 1 Complete (Definition of Done)
-- [ ] `corepack pnpm typecheck`, `corepack pnpm build`, and `corepack pnpm test` pass across the entire monorepo
-- [ ] `docker compose config` and `docker compose -f docker-compose.yml -f docker-compose.dev.yml config` validate cleanly
-- [ ] All acceptance criteria in `docs/FASE_1_SPEC.md` Section 10 verified
+- [x] `corepack pnpm typecheck`, `corepack pnpm build`, and `corepack pnpm test` pass across the entire monorepo
+- [x] `docker compose config` and `docker compose -f docker-compose.yml -f docker-compose.dev.yml config` validate cleanly
+- [x] All acceptance criteria in `docs/FASE_1_SPEC.md` Section 10 verified
 
 ## Parallelization Opportunities
 
