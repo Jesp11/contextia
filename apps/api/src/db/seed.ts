@@ -1,13 +1,7 @@
-import { randomBytes, scryptSync } from 'node:crypto';
 import { eq } from 'drizzle-orm';
+import { hashPassword } from '../auth/password.js';
 import { config } from '../config.js';
 import { closeDb, db, schema } from './index.js';
-
-function hashBootstrapPassword(password: string): string {
-  const salt = randomBytes(16).toString('hex');
-  const derived = scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
-}
 
 async function seed(): Promise<void> {
   console.log('[db:seed] Running idempotent seed...');
@@ -23,7 +17,7 @@ async function seed(): Promise<void> {
       .values({
         name: config.BOOTSTRAP_ADMIN_NAME,
         email: config.BOOTSTRAP_ADMIN_EMAIL.toLowerCase(),
-        passwordHash: hashBootstrapPassword(config.BOOTSTRAP_ADMIN_PASSWORD),
+        passwordHash: hashPassword(config.BOOTSTRAP_ADMIN_PASSWORD),
         globalRole: 'admin',
       })
       .returning();

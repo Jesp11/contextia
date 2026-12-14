@@ -172,13 +172,13 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Build the pure cryptographic authentication utilities (salted `crypto.scryptSync` password hashing, HMAC-SHA256 signed session tokens, and `ctx_live_` API token generation + peppered SHA-256 hashing) and test them thoroughly.
 
 **Acceptance criteria:**
-- [ ] `password.ts` hashes passwords with 16-byte random salt and verifies using `crypto.timingSafeEqual`.
-- [ ] `cookies.ts` signs/verifies `{ sub, exp }` payloads with `SESSION_SECRET` and rejects tampered or expired tokens.
-- [ ] `tokens.ts` generates `ctx_live_<random>` tokens with `token_prefix` and peppered SHA-256 `token_hash`.
-- [ ] Unit tests verify password roundtrips, cookie tampering/expiration, and token hashing determinism.
+- [x] `password.ts` hashes passwords with 16-byte random salt and verifies using `crypto.timingSafeEqual`.
+- [x] `cookies.ts` signs/verifies `{ sub, exp }` payloads with `SESSION_SECRET` and rejects tampered or expired tokens.
+- [x] `tokens.ts` generates `ctx_live_<random>` tokens with `token_prefix` and peppered SHA-256 `token_hash`.
+- [x] Unit tests verify password roundtrips, cookie tampering/expiration, and token hashing determinism.
 
 **Verification:**
-- [ ] Build & test pass: `corepack pnpm --filter @contextia/api build && node --test apps/api/dist/__tests__/auth-crypto.test.js`
+- [x] Build & test pass: `corepack pnpm --filter @contextia/api build && node --test apps/api/dist/__tests__/auth-crypto.test.js`
 
 **Dependencies:** Task 4
 
@@ -197,12 +197,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Create the Fastify application factory with global Zod/domain error envelope formatting, CORS, `@fastify/cookie`, `/health` DB probe, session/Bearer auth guards (`guards.ts`), and endpoints for register/login/logout/me and personal API token CRUD.
 
 **Acceptance criteria:**
-- [ ] `GET /health` executes `SELECT 1` and returns `{ status: "ok", database: "up", timestamp }` (or `503` if DB is unreachable).
-- [ ] `guards.ts` supports session cookies (`ctx_session`), Bearer tokens (`ctx_live_...`) with scope verification (`mcp:read`/`mcp:write`), and project role resolution (`viewer`, `dev`, `tech_lead`, `po`, `admin`).
-- [ ] `/api/v1/auth/*` and `/api/v1/tokens` enforce authentication, return `plain_token` only at creation time, and allow owners to revoke tokens.
+- [x] `GET /health` executes `SELECT 1` and returns `{ status: "ok", database: "up", timestamp }` (or `503` if DB is unreachable).
+- [x] `guards.ts` supports session cookies (`ctx_session`), Bearer tokens (`ctx_live_...`) with scope verification (`mcp:read`/`mcp:write`), and project role resolution (`viewer`, `dev`, `tech_lead`, `po`, `admin`).
+- [x] `/api/v1/auth/*` and `/api/v1/tokens` enforce authentication, return `plain_token` only at creation time, and allow owners to revoke tokens.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/api build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
 
 **Dependencies:** Task 6, Task 7
 
@@ -222,12 +222,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Implement the non-blocking notification abstraction (`NotificationProvider`), the Nodemailer-backed `EmailNotificationProvider` (logging every dispatch attempt to `notification_logs` without failing callers), and the HTTP server startup entrypoint with graceful shutdown.
 
 **Acceptance criteria:**
-- [ ] `provider.ts` defines `NotificationMessage` and `NotificationProvider` per `FASE_1_SPEC.md` Section 9.
-- [ ] `email.provider.ts` sends via SMTP when `EMAIL_ENABLED=true`, logs gracefully when disabled, and records `notification_logs` in a non-throwing `try/catch`.
-- [ ] `src/index.ts` boots Fastify on `HOST:PORT` and handles `SIGINT`/`SIGTERM` closing server and DB pool cleanly.
+- [x] `provider.ts` defines `NotificationMessage` and `NotificationProvider` per `FASE_1_SPEC.md` Section 9.
+- [x] `email.provider.ts` sends via SMTP when `EMAIL_ENABLED=true`, logs gracefully when disabled, and records `notification_logs` in a non-throwing `try/catch`.
+- [x] `src/index.ts` boots Fastify on `HOST:PORT` and handles `SIGINT`/`SIGTERM` closing server and DB pool cleanly.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/api build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
 
 **Dependencies:** Task 8
 
@@ -242,9 +242,9 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 7-9 (Auth, Core App Shell & Notifications Base)
-- [ ] `corepack pnpm --filter @contextia/api typecheck` passes
-- [ ] `corepack pnpm --filter @contextia/api build` passes
-- [ ] Auth crypto unit tests pass
+- [x] `corepack pnpm --filter @contextia/api typecheck` passes
+- [x] `corepack pnpm --filter @contextia/api build` passes
+- [x] Auth crypto unit tests pass
 
 ---
 

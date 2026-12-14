@@ -61,12 +61,12 @@ Task 1 (Monorepo root & env)
 - [x] Schema typechecks cleanly and `0000_initial.sql` matches all 13 tables from `FASE_1_SPEC.md`
 
 ### Sub-phase 3: Auth, Core App Shell & Notifications Base
-- [ ] Task 7: Implement `scrypt` password hashing, signed `HttpOnly` cookies, and `ctx_live_` token helpers + unit tests
-- [ ] Task 8: Build Fastify app factory, `/health`, auth guards, and `/api/v1/auth` + `/api/v1/tokens` routes
-- [ ] Task 9: Implement `NotificationProvider`, `EmailNotificationProvider`, and `src/index.ts` server entrypoint
+- [x] Task 7: Implement `scrypt` password hashing, signed `HttpOnly` cookies, and `ctx_live_` token helpers + unit tests
+- [x] Task 8: Build Fastify app factory, `/health`, auth guards, and `/api/v1/auth` + `/api/v1/tokens` routes
+- [x] Task 9: Implement `NotificationProvider`, `EmailNotificationProvider`, and `src/index.ts` server entrypoint
 
 ### Checkpoint 3: Auth, Core App Shell & Notifications Base
-- [ ] API builds cleanly and auth crypto unit tests pass
+- [x] API builds cleanly and auth crypto unit tests pass
 
 ### Sub-phase 4: Domain Vertical Slices (Services + REST Routes)
 - [ ] Task 10: Implement Projects & Members service and `/api/v1/projects` routes (with RBAC guards)
