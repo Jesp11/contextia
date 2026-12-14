@@ -5,6 +5,7 @@ import { ZodError } from 'zod';
 import { config } from './config.js';
 import { db as defaultDb, type ContextiaDb } from './db/index.js';
 import { AppError } from './errors.js';
+import { type McpAuthResolver, registerMcpRoutes } from './mcp/server.js';
 import { createNotificationProvider, type NotificationProvider } from './notifications/index.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { type HealthProbe, registerHealthRoutes } from './routes/health.js';
@@ -19,6 +20,7 @@ export interface BuildAppOptions {
   db?: ContextiaDb;
   healthProbe?: HealthProbe;
   notificationProvider?: NotificationProvider;
+  resolveMcpAuth?: McpAuthResolver;
   logger?: boolean;
 }
 
@@ -87,6 +89,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerRecordRoutes(app, db, notifier);
   registerReviewRoutes(app, db, notifier);
   registerPrRoutes(app, db);
+  registerMcpRoutes(app, db, notifier, options.resolveMcpAuth);
 
   return app;
 }

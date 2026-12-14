@@ -78,11 +78,11 @@ Task 1 (Monorepo root & env)
 - [x] Full REST surface (`/api/v1/*`) typechecks, builds, and covers all state transitions in `FASE_1_SPEC.md`
 
 ### Sub-phase 5: MCP Streamable HTTP Server & Integration Verification
-- [ ] Task 14: Implement MCP Streamable HTTP server (`/mcp`) exposing all 7 tools with scope & RBAC checks
-- [ ] Task 15: Add Fastify HTTP & MCP integration tests (`fastify.inject()`)
+- [x] Task 14: Implement MCP Streamable HTTP server (`/mcp`) exposing all 7 tools with scope & RBAC checks
+- [x] Task 15: Add Fastify HTTP & MCP integration tests (`fastify.inject()`)
 
 ### Checkpoint 5: MCP Server & Tests
-- [ ] `@contextia/shared` and `@contextia/api` tests pass without errors
+- [x] `@contextia/shared` and `@contextia/api` tests pass without errors
 
 ### Sub-phase 6: Web Shell & Full Dockerization
 - [ ] Task 16: Create minimal `@contextia/web` React + Vite + TanStack Query health shell

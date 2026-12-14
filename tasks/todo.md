@@ -355,12 +355,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Build `apps/api/src/mcp/server.ts` using `@modelcontextprotocol/sdk` (`McpServer` + `StreamableHTTPServerTransport`), mount `POST`/`GET`/`DELETE /mcp` on Fastify with Bearer `ctx_live_` token authentication, and register all 7 MCP tools backed by the domain services.
 
 **Acceptance criteria:**
-- [ ] Requests to `/mcp` without a valid `Authorization: Bearer ctx_live_...` token return HTTP `401`.
-- [ ] All 7 tools (`ingest_story_spec`, `get_story_context`, `list_pending_feedback`, `search_context_history`, `record_context_event`, `link_pr_to_records`, `resolve_review_feedback`) are registered with Zod schemas and enforce `mcp:read` / `mcp:write` scopes plus project RBAC.
-- [ ] Tool outputs return compact JSON payloads matching `FASE_1_SPEC.md` Section 8 and convert domain errors into structured MCP `isError: true` responses.
+- [x] Requests to `/mcp` without a valid `Authorization: Bearer ctx_live_...` token return HTTP `401`.
+- [x] All 7 tools (`ingest_story_spec`, `get_story_context`, `list_pending_feedback`, `search_context_history`, `record_context_event`, `link_pr_to_records`, `resolve_review_feedback`) are registered with Zod schemas and enforce `mcp:read` / `mcp:write` scopes plus project RBAC.
+- [x] Tool outputs return compact JSON payloads matching `FASE_1_SPEC.md` Section 8 and convert domain errors into structured MCP `isError: true` responses.
 
 **Verification:**
-- [ ] Typecheck & build pass: `corepack pnpm --filter @contextia/api typecheck && corepack pnpm --filter @contextia/api build`
+- [x] Typecheck & build pass: `corepack pnpm --filter @contextia/api typecheck && corepack pnpm --filter @contextia/api build`
 
 **Dependencies:** Task 13
 
@@ -377,12 +377,12 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 **Description:** Add integration tests verifying app boot, `/health` response shape (with mocked/injectable DB probe where needed), `401` rejections on `/api/v1/*` and `/mcp`, and MCP `initialize` + `tools/list` protocol handshake verifying all 7 tools.
 
 **Acceptance criteria:**
-- [ ] Tests run cleanly without requiring an external Postgres instance for unit/contract cases (and support optional `DATABASE_URL` integration when Postgres is running).
-- [ ] Tests verify unauthenticated requests to `/api/v1/projects`, `/api/v1/tokens`, and `/mcp` return `401` with the standard error envelope.
-- [ ] MCP Streamable HTTP `initialize` and `tools/list` return all 7 expected tool names.
+- [x] Tests run cleanly without requiring an external Postgres instance for unit/contract cases (and support optional `DATABASE_URL` integration when Postgres is running).
+- [x] Tests verify unauthenticated requests to `/api/v1/projects`, `/api/v1/tokens`, and `/mcp` return `401` with the standard error envelope.
+- [x] MCP Streamable HTTP `initialize` and `tools/list` return all 7 expected tool names.
 
 **Verification:**
-- [ ] Tests pass: `corepack pnpm --filter @contextia/api test`
+- [x] Tests pass: `corepack pnpm --filter @contextia/api test`
 
 **Dependencies:** Task 14
 
@@ -395,9 +395,9 @@ Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 14-15 (MCP Server & Tests)
-- [ ] `corepack pnpm --filter @contextia/shared test` passes
-- [ ] `corepack pnpm --filter @contextia/api test` passes
-- [ ] All 7 MCP tools verified via `tools/list`
+- [x] `corepack pnpm --filter @contextia/shared test` passes
+- [x] `corepack pnpm --filter @contextia/api test` passes
+- [x] All 7 MCP tools verified via `tools/list`
 
 ---
 
