@@ -3,15 +3,9 @@ import { BookOpen, ExternalLink, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ImportStoryModal } from '../components/ImportStoryModal';
+import { StoryStatusBadge } from '../components/StatusBadges';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
-
-const STORY_STATUS_LABELS: Record<string, { label: string; cls: string }> = {
-  open: { label: 'Abierta', cls: 'border-slate-700 bg-slate-800 text-slate-300' },
-  in_progress: { label: 'En progreso', cls: 'border-sky-500/40 bg-sky-500/15 text-sky-300' },
-  in_review: { label: 'En revisión', cls: 'border-amber-500/40 bg-amber-500/15 text-amber-300' },
-  completed: { label: 'Completada', cls: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' },
-};
 
 export function StoriesPage() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -76,7 +70,6 @@ export function StoriesPage() {
 
       <div className="grid grid-cols-1 gap-3">
         {stories.map((story) => {
-          const statusMeta = STORY_STATUS_LABELS[story.status] ?? STORY_STATUS_LABELS.open!;
           const total = story.caCounts.total ?? 0;
           const okCount =
             (story.caCounts.implemented_as_spec ?? 0) + (story.caCounts.deviated_approved ?? 0);
@@ -98,11 +91,7 @@ export function StoriesPage() {
                     >
                       {story.code}
                     </Link>
-                    <span
-                      className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${statusMeta.cls}`}
-                    >
-                      {statusMeta.label}
-                    </span>
+                    <StoryStatusBadge status={story.status} />
                     {story.externalUrl && (
                       <a
                         href={story.externalUrl}

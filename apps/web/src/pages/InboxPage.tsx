@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { StyledSelect } from '../components/FormControls';
 import { RecordCard } from '../components/RecordCard';
 import { api, type EnrichedRecord } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -194,21 +195,20 @@ export function InboxPage() {
       {/* Filters bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <input
             type="search"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             placeholder="Buscar por resumen, módulo o identificador..."
-            className="w-full rounded-lg border border-slate-800 bg-slate-900 pl-9 pr-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+            className="h-9 w-full rounded-lg border border-slate-700/80 bg-slate-900 pl-9 pr-3 text-sm text-slate-100 placeholder:text-slate-500 hover:border-slate-600 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
           />
         </div>
 
-        <select
+        <StyledSelect
           aria-label="Filtrar por historia"
           value={storyCode}
           onChange={(e) => setStoryCode(e.target.value)}
-          className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-slate-200 focus:border-sky-500 focus:outline-none"
         >
           <option value="">HU: Todas ({records.length})</option>
           {stories.map((s) => {
@@ -219,20 +219,19 @@ export function InboxPage() {
               </option>
             );
           })}
-        </select>
+        </StyledSelect>
 
-        <select
+        <StyledSelect
           aria-label="Filtrar por entorno"
           value={environment}
           onChange={(e) => setEnvironment(e.target.value as DeploymentEnvironment | '')}
-          className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-slate-200 focus:border-sky-500 focus:outline-none"
         >
           <option value="">Entorno: Todos</option>
           <option value="dev">DEV</option>
           <option value="qa">QA</option>
           <option value="staging">Staging</option>
           <option value="prod">PROD</option>
-        </select>
+        </StyledSelect>
       </div>
 
       {/* Release Alert Banner */}

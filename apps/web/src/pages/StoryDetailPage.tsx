@@ -3,11 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ChevronDown, ChevronRight, ExternalLink, FileCode2, GitPullRequest } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { StyledCheckbox, StyledSelect } from '../components/FormControls';
 import {
   CaReviewStatusBadge,
   DeploymentEnvBadges,
+  formatLifecycleLabel,
   RecordReviewStatusBadge,
   RecordTypeBadge,
+  StoryStatusBadge,
 } from '../components/StatusBadges';
 import { api } from '../lib/api';
 
@@ -93,29 +96,26 @@ export function StoryDetailPage() {
           Volver a historias
         </Link>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <select
+        <div className="flex flex-wrap items-center gap-4">
+          <StyledSelect
             aria-label="Filtrar vigencia por entorno"
             value={environment}
             onChange={(e) => setEnvironment(e.target.value as DeploymentEnvironment | '')}
-            className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+            wrapperClassName="w-44"
           >
             <option value="">Entorno: Todos</option>
             <option value="dev">DEV</option>
             <option value="qa">QA</option>
             <option value="staging">Staging</option>
             <option value="prod">PROD</option>
-          </select>
+          </StyledSelect>
 
-          <label className="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={includeSuperseded}
-              onChange={(e) => setIncludeSuperseded(e.target.checked)}
-              className="rounded border-slate-700 bg-slate-950"
-            />
-            Incluir superados
-          </label>
+          <StyledCheckbox
+            id="include-superseded"
+            checked={includeSuperseded}
+            onChange={setIncludeSuperseded}
+            label="Incluir superados"
+          />
         </div>
       </div>
 
@@ -125,9 +125,7 @@ export function StoryDetailPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-sm font-semibold text-sky-400">{story.code}</span>
-              <span className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
-                {story.status}
-              </span>
+              <StoryStatusBadge status={story.status} />
               {story.external_url && (
                 <a
                   href={story.external_url}
@@ -254,7 +252,7 @@ export function StoryDetailPage() {
                               <RecordReviewStatusBadge status={rec.review_status} />
                               {rec.lifecycle_status !== 'active' && (
                                 <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase text-slate-400">
-                                  {rec.lifecycle_status}
+                                  {formatLifecycleLabel(rec.lifecycle_status)}
                                 </span>
                               )}
                             </div>

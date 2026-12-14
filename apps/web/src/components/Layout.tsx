@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, Inbox, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../lib/auth';
+import { StyledSelect } from './FormControls';
 
 const ROLE_LABELS: Record<string, string> = {
   po: 'PO',
@@ -48,18 +49,19 @@ export function Layout({ children }: { children: ReactNode }) {
             </Link>
 
             {projects.length > 0 && activeSlug && (
-              <select
+              <StyledSelect
                 aria-label="Proyecto activo"
                 value={activeSlug}
                 onChange={(e) => handleProjectChange(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-200 focus:border-sky-500 focus:outline-none max-w-[200px]"
+                wrapperClassName="w-44 sm:w-56 shrink-0"
+                className="bg-slate-950/90"
               >
                 {projects.map((p) => (
                   <option key={p.slug} value={p.slug}>
                     {p.name} ({p.slug})
                   </option>
                 ))}
-              </select>
+              </StyledSelect>
             )}
 
             <nav className="hidden md:flex items-center gap-1 ml-2">

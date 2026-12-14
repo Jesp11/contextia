@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, Check, Copy, KeyRound, Plus, Trash2 } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
+import { StyledCheckbox, ToggleSwitch } from '../components/FormControls';
 import { api, ApiClientError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 
@@ -184,31 +185,27 @@ export function TokensPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="MacBook Cursor"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
               />
             </div>
 
             <div>
-              <span className="block text-xs font-medium text-slate-300 mb-1.5">Permisos (scopes)</span>
-              <div className="flex items-center gap-4 text-xs text-slate-300">
-                <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={scopeRead}
-                    onChange={(e) => setScopeRead(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-950"
-                  />
-                  <code>mcp:read</code>
-                </label>
-                <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={scopeWrite}
-                    onChange={(e) => setScopeWrite(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-950"
-                  />
-                  <code>mcp:write</code>
-                </label>
+              <span className="block text-xs font-medium text-slate-300 mb-2">
+                Permisos (scopes)
+              </span>
+              <div className="flex items-center gap-5">
+                <StyledCheckbox
+                  id="scope-read"
+                  checked={scopeRead}
+                  onChange={setScopeRead}
+                  label={<code className="text-xs">mcp:read</code>}
+                />
+                <StyledCheckbox
+                  id="scope-write"
+                  checked={scopeWrite}
+                  onChange={setScopeWrite}
+                  label={<code className="text-xs">mcp:write</code>}
+                />
               </div>
             </div>
 
@@ -224,7 +221,7 @@ export function TokensPage() {
                 value={expiresDays}
                 onChange={(e) => setExpiresDays(e.target.value)}
                 placeholder="Sin expiración"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
               />
             </div>
 
@@ -314,44 +311,22 @@ export function TokensPage() {
           </h2>
         </div>
 
-        <div className="space-y-3 text-sm">
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={prefs.email_on_deviation}
-              disabled={prefsMutation.isPending}
-              onChange={(e) =>
-                prefsMutation.mutate({ email_on_deviation: e.target.checked })
-              }
-              className="mt-0.5 rounded border-slate-700 bg-slate-950"
-            />
-            <div>
-              <div className="font-medium text-slate-200">
-                Nuevas desviaciones pendientes de validación
-              </div>
-              <div className="text-xs text-slate-400">
-                Envía correo con comparativa CA vs. Realidad y enlace directo cuando eres PO o Tech Lead.
-              </div>
-            </div>
-          </label>
+        <div className="space-y-3">
+          <ToggleSwitch
+            checked={prefs.email_on_deviation}
+            disabled={prefsMutation.isPending}
+            onChange={(checked) => prefsMutation.mutate({ email_on_deviation: checked })}
+            label="Nuevas desviaciones pendientes de validación"
+            description="Envía correo con comparativa CA vs. Realidad y enlace directo cuando eres PO o Tech Lead."
+          />
 
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={prefs.email_on_release_alert}
-              disabled={prefsMutation.isPending}
-              onChange={(e) =>
-                prefsMutation.mutate({ email_on_release_alert: e.target.checked })
-              }
-              className="mt-0.5 rounded border-slate-700 bg-slate-950"
-            />
-            <div>
-              <div className="font-medium text-slate-200">Alertas prioritarias de release</div>
-              <div className="text-xs text-slate-400">
-                Notifica cuando una desviación sin aprobar avanza hacia ramas o entornos QA/Staging/PROD.
-              </div>
-            </div>
-          </label>
+          <ToggleSwitch
+            checked={prefs.email_on_release_alert}
+            disabled={prefsMutation.isPending}
+            onChange={(checked) => prefsMutation.mutate({ email_on_release_alert: checked })}
+            label="Alertas prioritarias de release"
+            description="Notifica cuando una desviación sin aprobar avanza hacia ramas o entornos QA/Staging/PROD."
+          />
         </div>
       </section>
     </div>

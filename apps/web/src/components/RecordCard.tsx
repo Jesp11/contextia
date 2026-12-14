@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { api, ApiClientError, type EnrichedRecord } from '../lib/api';
 import {
   DeploymentEnvBadges,
+  formatReviewActionLabel,
   RecordReviewStatusBadge,
   RecordTypeBadge,
 } from './StatusBadges';
@@ -267,7 +268,7 @@ export function RecordCard({
                         </span>
                         <span className="text-slate-400">
                           {c.author_name ?? 'Revisor'} ({c.author_role}) ·{' '}
-                          <strong className="text-slate-200">{c.action}</strong>
+                          <strong className="text-slate-200">{formatReviewActionLabel(c.action)}</strong>
                         </span>
                       </div>
                       <span
@@ -316,7 +317,7 @@ export function RecordCard({
                     ? 'Escribe observaciones, condiciones de aprobación o ajustes requeridos para el agente...'
                     : 'Agrega contexto o responde a la observación...'
                 }
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
               />
 
               {formError && <p className="mt-1.5 text-xs text-rose-400">{formError}</p>}
