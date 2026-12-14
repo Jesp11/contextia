@@ -3,6 +3,8 @@ import { Layout } from './components/Layout';
 import { AuthProvider, RequireAuth, useAuth } from './lib/auth';
 import { InboxPage } from './pages/InboxPage';
 import { LoginPage } from './pages/LoginPage';
+import { StoriesPage } from './pages/StoriesPage';
+import { StoryDetailPage } from './pages/StoryDetailPage';
 import { TokensPage } from './pages/TokensPage';
 
 function HomeRedirect() {
@@ -26,14 +28,6 @@ function HomeRedirect() {
         </Link>
         .
       </p>
-    </div>
-  );
-}
-
-function PlaceholderView({ title }: { title: string }) {
-  return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-sm text-slate-300">
-      {title}
     </div>
   );
 }
@@ -68,7 +62,7 @@ export function App() {
           element={
             <RequireAuth>
               <Layout>
-                <PlaceholderView title="Historias (Bloque 4)" />
+                <StoriesPage />
               </Layout>
             </RequireAuth>
           }
@@ -78,7 +72,7 @@ export function App() {
           element={
             <RequireAuth>
               <Layout>
-                <PlaceholderView title="Detalle de HU (Bloque 4)" />
+                <StoryDetailPage />
               </Layout>
             </RequireAuth>
           }

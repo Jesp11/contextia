@@ -61,13 +61,13 @@ Task 4 (@contextia/web Tailwind v4 + Router + API client)
 - [x] `@contextia/web` typechecks and builds cleanly with Inbox and Tokens flows complete
 
 ### Sub-phase 4: Stories, Markdown Importer & HU Detail (Bloque 4)
-- [ ] Task 9: Implement pure `storyMarkdownParser.ts` and unit tests
-- [ ] Task 10: Build `ImportStoryModal` (editable preview) and `StoriesPage` (`/projects/:slug/stories`)
-- [ ] Task 11: Build `StoryDetailPage` (`/projects/:slug/stories/:code` with CA accordion, env filter, and deployment matrix)
+- [x] Task 9: Implement pure `storyMarkdownParser.ts` and unit tests
+- [x] Task 10: Build `ImportStoryModal` (editable preview) and `StoriesPage` (`/projects/:slug/stories`)
+- [x] Task 11: Build `StoryDetailPage` (`/projects/:slug/stories/:code` with CA accordion, env filter, and deployment matrix)
 
 ### Checkpoint 4: Fase 2 Complete (Definition of Done)
-- [ ] `corepack pnpm typecheck`, `corepack pnpm build`, and `corepack pnpm test` pass across the entire monorepo
-- [ ] `docker compose config --quiet` validates cleanly and E2E flow with Mailpit verified
+- [x] `corepack pnpm typecheck`, `corepack pnpm build`, and `corepack pnpm test` pass across the entire monorepo
+- [x] `docker compose config --quiet` validates cleanly and E2E flow with Mailpit verified
 
 ## Parallelization Opportunities
 

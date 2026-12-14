@@ -211,11 +211,11 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Create `apps/web/src/lib/storyMarkdownParser.ts` to deterministically parse pasted HU Markdown into a structured draft (`code`, `title`, `description`, `technical_notes`, `external_id`, `external_url`, `ca_list[]`) and cover edge cases with unit tests.
 
 **Acceptance criteria:**
-- [ ] Parses `# CODE - Title` / `# CODE: Title`, optional `External-ID`/`External-URL`, `## Descripción`, `## Notas Técnicas`, and CAs (`- **CA-01:** ...`, `- CA-01: ...`, `### CA-01`, or unnumbered bullets auto-assigned `CA-01`, `CA-02`...).
-- [ ] `apps/web/src/lib/__tests__/storyMarkdownParser.test.ts` runs via `node --test` (or `tsx --test` / `tsc` test build) and verifies all parsing formats.
+- [x] Parses `# CODE - Title` / `# CODE: Title`, optional `External-ID`/`External-URL`, `## Descripción`, `## Notas Técnicas`, and CAs (`- **CA-01:** ...`, `- CA-01: ...`, `### CA-01`, or unnumbered bullets auto-assigned `CA-01`, `CA-02`...).
+- [x] `apps/web/src/lib/__tests__/storyMarkdownParser.test.ts` runs via `node --test` (or `tsx --test` / `tsc` test build) and verifies all parsing formats.
 
 **Verification:**
-- [ ] Tests pass: `corepack pnpm --filter @contextia/web test`
+- [x] Tests pass: `corepack pnpm --filter @contextia/web test`
 
 **Dependencies:** Task 4
 
@@ -233,12 +233,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Implement the HU list page (`StoriesPage.tsx`) showing story codes, titles, status badges, optional external ticket links, CA health counters, and the `ImportStoryModal.tsx` modal to paste Markdown, preview/edit parsed fields, and submit to `POST /api/v1/projects/:slug/stories/ingest`.
 
 **Acceptance criteria:**
-- [ ] `StoriesPage` lists all stories for `:slug` with CA summary counts and links to `/projects/:slug/stories/:code` plus optional external ticket URL.
-- [ ] `ImportStoryModal` parses pasted Markdown live or via button, allows editing `code`, `title`, `description`, `external_url`, and CAs before submitting.
-- [ ] Successful ingest closes the modal, invalidates stories cache, and navigates/refreshes cleanly.
+- [x] `StoriesPage` lists all stories for `:slug` with CA summary counts and links to `/projects/:slug/stories/:code` plus optional external ticket URL.
+- [x] `ImportStoryModal` parses pasted Markdown live or via button, allows editing `code`, `title`, `description`, `external_url`, and CAs before submitting.
+- [x] Successful ingest closes the modal, invalidates stories cache, and navigates/refreshes cleanly.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
 
 **Dependencies:** Task 5, Task 9
 
@@ -256,12 +256,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Implement `StoryDetailPage.tsx` displaying story header + external ticket link, environment selector (`Todos`, `dev`, `qa`, `staging`, `prod`) + `include_superseded` toggle, CA health summary, environment deployment matrix, expandable CA accordion with linked `CTX-xx` records, and general story-level records.
 
 **Acceptance criteria:**
-- [ ] Fetches `GET /api/v1/projects/:slug/stories/:code` passing `environment` and `include_superseded` query params.
-- [ ] Renders deployment matrix (`DEV`, `QA`, `PROD`) and expandable CA accordion showing linked `CTX-xx` records, evidences/PRs, and **"Ver en Bandeja"** links to `/projects/:slug/inbox?record=CTX-xx`.
-- [ ] Shows general HU records (`ca_code === null`) cleanly when present.
+- [x] Fetches `GET /api/v1/projects/:slug/stories/:code` passing `environment` and `include_superseded` query params.
+- [x] Renders deployment matrix (`DEV`, `QA`, `PROD`) and expandable CA accordion showing linked `CTX-xx` records, evidences/PRs, and **"Ver en Bandeja"** links to `/projects/:slug/inbox?record=CTX-xx`.
+- [x] Shows general HU records (`ca_code === null`) cleanly when present.
 
 **Verification:**
-- [ ] Full monorepo verification passes: `corepack pnpm typecheck && corepack pnpm build && corepack pnpm test && docker compose config --quiet`
+- [x] Full monorepo verification passes: `corepack pnpm typecheck && corepack pnpm build && corepack pnpm test && docker compose config --quiet`
 
 **Dependencies:** Task 6, Task 10
 
@@ -274,8 +274,8 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 9-11 (Fase 2 Definition of Done)
-- [ ] `corepack pnpm typecheck` passes across all workspace packages
-- [ ] `corepack pnpm build` succeeds across all workspace packages
-- [ ] `corepack pnpm test` passes across all workspace packages
-- [ ] `docker compose config --quiet` validates cleanly
-- [ ] Live E2E flow with Mailpit (`http://localhost:8025`) and Web UI (`http://localhost:8080`) verified against `docs/FASE_2_SPEC.md` Section 6
+- [x] `corepack pnpm typecheck` passes across all workspace packages
+- [x] `corepack pnpm build` succeeds across all workspace packages
+- [x] `corepack pnpm test` passes across all workspace packages
+- [x] `docker compose config --quiet` validates cleanly
+- [x] Live E2E flow with Mailpit (`http://localhost:8025`) and Web UI (`http://localhost:8080`) verified against `docs/FASE_2_SPEC.md` Section 6
