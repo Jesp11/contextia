@@ -65,6 +65,11 @@ export const createApiTokenSchema = z.object({
   expires_in_days: z.number().int().min(1).max(365).optional(),
 });
 
+export const updateNotificationPrefsSchema = z.object({
+  email_on_deviation: z.boolean().optional(),
+  email_on_release_alert: z.boolean().optional(),
+});
+
 // Projects & Members
 export const createProjectSchema = z.object({
   slug: projectSlugSchema,
@@ -215,6 +220,7 @@ export const linkPrToRecordsSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterUserInput = z.infer<typeof registerUserSchema>;
 export type CreateApiTokenInput = z.infer<typeof createApiTokenSchema>;
+export type UpdateNotificationPrefsInput = z.infer<typeof updateNotificationPrefsSchema>;
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 export type AddProjectMemberInput = z.infer<typeof addProjectMemberSchema>;
 export type CaInput = z.infer<typeof caInputSchema>;

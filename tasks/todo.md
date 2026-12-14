@@ -1,461 +1,281 @@
-# Tasks: Contextia — Fase 1
+# Tasks: Contextia — Fase 2
 
 Source plan: [tasks/plan.md](plan.md)  
-Source spec: [docs/FASE_1_SPEC.md](../docs/FASE_1_SPEC.md)
+Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 
 ---
 
-## Task 1: Initialize monorepo root, TypeScript base config, and `.env.example`
+## Task 1: Add `updateNotificationPrefsSchema`, `notificationPrefs` in `/auth/me`, and `PATCH /api/v1/auth/me/notifications`
 
-**Description:** Create the root workspace configuration for `pnpm`, shared base TypeScript settings (`NodeNext`, strict mode), and documented environment variable defaults in `.env.example`.
+**Description:** Add the shared Zod schema for notification preferences in `@contextia/shared`, expose `notificationPrefs` in `GET /api/v1/auth/me`, and implement `PATCH /api/v1/auth/me/notifications` to persist updates in `users.notification_prefs`.
 
 **Acceptance criteria:**
-- [x] `package.json` defines `workspaces` scripts (`dev`, `build`, `typecheck`, `test`, `db:generate`, `db:migrate`, `db:seed`) and `"packageManager": "pnpm@12.29.0"`.
-- [x] `pnpm-workspace.yaml` registers `apps/*` and `packages/*`.
-- [x] `.env.example` documents all PostgreSQL, API, Auth/Session, Bootstrap Admin, Email/SMTP, and GitHub webhook variables from `FASE_1_SPEC.md` Section 2.
+- [x] `packages/shared/src/schemas.ts` exports `updateNotificationPrefsSchema` and `UpdateNotificationPrefsInput`.
+- [x] `GET /api/v1/auth/me` includes `notificationPrefs` inside `user`.
+- [x] `PATCH /api/v1/auth/me/notifications` merges partial flags with existing `users.notification_prefs` and requires authentication (`401` unauthenticated).
 
 **Verification:**
-- [x] Manual check: Inspect root files against `FASE_1_SPEC.md` Section 2.
-- [x] Command succeeds: `corepack pnpm -v`
+- [x] Build & typecheck pass: `corepack pnpm --filter @contextia/shared build && corepack pnpm --filter @contextia/api typecheck`
 
 **Dependencies:** None
 
 **Files likely touched:**
-- `package.json`
-- `pnpm-workspace.yaml`
-- `tsconfig.base.json`
-- `.env.example`
+- `packages/shared/src/schemas.ts`
+- `apps/api/src/routes/auth.ts`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Task 2: Build HTML/text email templates (`templates.ts`) with XSS escaping and wire into services
+
+**Description:** Create `apps/api/src/notifications/templates.ts` rendering clean inline-CSS HTML and plain-text bodies with deep links for `deviation_pending`, `release_alert`, `changes_requested`, and `feedback_resolved`, add unit tests for escaping/links, and wire them into `records.service.ts` and `reviews.service.ts`.
+
+**Acceptance criteria:**
+- [x] `templates.ts` escapes all dynamic values (`<`, `>`, `&`, `"`, `'`) before HTML interpolation and uses exact Fase 2 deep links (`/projects/:slug/inbox?record=CTX-xx` and `/projects/:slug/stories/:code`).
+- [x] `records.service.ts` and `reviews.service.ts` send both `textBody` and `htmlBody` via the templates.
+- [x] `apps/api/src/notifications/__tests__/templates.test.ts` (or `src/__tests__/templates.test.ts`) verifies all 4 templates and XSS escaping.
+
+**Verification:**
+- [x] Build & test pass: `corepack pnpm --filter @contextia/api build && corepack pnpm --filter @contextia/api test`
+
+**Dependencies:** Task 1
+
+**Files likely touched:**
+- `apps/api/src/notifications/templates.ts`
+- `apps/api/src/services/records.service.ts`
+- `apps/api/src/services/reviews.service.ts`
+- `apps/api/src/__tests__/templates.test.ts`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
-## Task 2: Implement `@contextia/shared` domain enums, code formatters, and secret hygiene
+## Task 3: Enrich `listRecords` (`ca_original_text`, `pull_requests`, `review_comments`, `has_release_risk`) and add API tests
 
-**Description:** Scaffold the `@contextia/shared` workspace package and implement all domain enums matching PostgreSQL, human-readable code formatters/parsers (`CTX-<n>`, `FB-<n>`), and regex-based secret-hygiene detectors.
-
-**Acceptance criteria:**
-- [x] `src/enums.ts` exports all 17 domain enum tuples and TypeScript types listed in `FASE_1_SPEC.md` Section 4.1.
-- [x] `src/codes.ts` formats and parses `CTX-<n>` and `FB-<n>` case-insensitively and rejects invalid or non-positive codes.
-- [x] `src/hygiene.ts` detects AWS keys, GitHub tokens, `ctx_live_` tokens, Stripe/Slack keys, private key headers, DB URIs with credentials, and inline secret assignments recursively in strings and objects.
-
-**Verification:**
-- [x] Build succeeds: `corepack pnpm --filter @contextia/shared build`
-
-**Dependencies:** Task 1
-
-**Files likely touched:**
-- `packages/shared/package.json`
-- `packages/shared/tsconfig.json`
-- `packages/shared/src/enums.ts`
-- `packages/shared/src/codes.ts`
-- `packages/shared/src/hygiene.ts`
-
-**Estimated scope:** Medium (5 files)
-
----
-
-## Task 3: Implement `@contextia/shared` Zod schemas and unit tests
-
-**Description:** Define shared Zod input/validation schemas for Auth, Tokens, Projects, Stories, Context Records, Reviews, PR linking, and MCP tools, enforcing `expected_behavior` on deviations and secret hygiene, and cover them with unit tests.
+**Description:** Update `listRecords` in `records.service.ts` to batch-hydrate `ca_original_text`, `pull_requests[]`, `review_comments[]`, and compute `has_release_risk` against `project.branchEnvMap` and `record_deployments`, avoiding N+1 queries from the PO Inbox, and add HTTP tests in `app.test.ts`.
 
 **Acceptance criteria:**
-- [x] `src/schemas.ts` exports validated Zod schemas and inferred TS types for all REST and MCP contracts in `FASE_1_SPEC.md` Section 4.4.
-- [x] `recordContextEventSchema` rejects `record_type: 'deviation'` without `expected_behavior` and rejects secret leaks in `rationale` or `env_conditions`.
-- [x] `src/__tests__/shared.test.ts` covers code parsing, secret detection, and deviation validation rules.
+- [x] `GET /api/v1/projects/:slug/records` returns `ca_original_text`, `pull_requests[]`, `review_comments[]`, and `has_release_risk` on every record.
+- [x] `has_release_risk` is `true` only when `review_status` is `pending_review | changes_requested | rejected` and a linked PR/deployment targets `qa`, `staging`, or `prod`.
+- [x] `apps/api/src/__tests__/app.test.ts` verifies `401` on `PATCH /api/v1/auth/me/notifications` and exercises the enriched response / helper logic cleanly.
 
 **Verification:**
-- [x] Build succeeds: `corepack pnpm --filter @contextia/shared build`
-- [x] Tests pass: `corepack pnpm --filter @contextia/shared test`
+- [x] Tests pass: `corepack pnpm --filter @contextia/shared test && corepack pnpm --filter @contextia/api test`
 
 **Dependencies:** Task 2
 
 **Files likely touched:**
-- `packages/shared/src/schemas.ts`
-- `packages/shared/src/index.ts`
-- `packages/shared/src/__tests__/shared.test.ts`
+- `apps/api/src/services/records.service.ts`
+- `apps/api/src/__tests__/app.test.ts`
 
-**Estimated scope:** Medium (3 files)
-
----
-
-## Checkpoint: After Tasks 1-3 (Foundation & Shared Contract)
-- [x] `corepack pnpm install` completes cleanly with workspace links resolved
-- [x] `corepack pnpm --filter @contextia/shared typecheck` passes
-- [x] `corepack pnpm --filter @contextia/shared build` passes
-- [x] `corepack pnpm --filter @contextia/shared test` passes
+**Estimated scope:** Small (2 files)
 
 ---
 
-## Task 4: Bootstrap `@contextia/api` package, configuration loader, and Postgres pool
+## Checkpoint: After Tasks 1-3 (Backend Refinements & Email Templates)
+- [x] `corepack pnpm --filter @contextia/shared typecheck && corepack pnpm --filter @contextia/shared build && corepack pnpm --filter @contextia/shared test` pass
+- [x] `corepack pnpm --filter @contextia/api typecheck && corepack pnpm --filter @contextia/api build && corepack pnpm --filter @contextia/api test` pass
 
-**Description:** Initialize the `@contextia/api` package with Fastify, Drizzle ORM, `pg`, `@modelcontextprotocol/sdk`, and `nodemailer`, plus Zod-validated runtime configuration and a PostgreSQL connection pool module.
+---
+
+## Task 4: Install Tailwind CSS v4, React Router, and `lucide-react` in `@contextia/web` and create typed API client
+
+**Description:** Add `react-router-dom`, `lucide-react`, `tailwindcss`, and `@tailwindcss/vite` to `@contextia/web`, configure Vite + `src/index.css`, and build `src/lib/api.ts` as the typed `credentials: 'include'` HTTP client with standard error envelope parsing and `401` handling.
 
 **Acceptance criteria:**
-- [x] `apps/api/package.json` and `tsconfig.json` build clean ESM output into `dist/` referencing `@contextia/shared`.
-- [x] `src/config.ts` parses and validates environment variables with safe defaults for development and test modes.
-- [x] `src/db/index.ts` exports a configured `pg.Pool`, Drizzle `db` instance, and `closeDb()` helper.
+- [x] `apps/web/package.json` and `vite.config.ts` configure Tailwind CSS v4 cleanly.
+- [x] `src/lib/api.ts` exports typed methods covering Auth, Notification Prefs, Tokens, Projects, Stories/Ingest, Records, Reviews, and Feedback.
+- [x] Non-2xx responses throw a typed `ApiClientError` preserving `code`, `message`, and HTTP `status`.
 
 **Verification:**
-- [x] Typecheck passes: `corepack pnpm --filter @contextia/api typecheck`
-- [x] Manual check: Verify `@modelcontextprotocol/sdk` Streamable HTTP exports exist in installed `node_modules`.
+- [x] Install & typecheck pass: `corepack pnpm install && corepack pnpm --filter @contextia/web typecheck`
 
 **Dependencies:** Task 3
 
 **Files likely touched:**
-- `apps/api/package.json`
-- `apps/api/tsconfig.json`
-- `apps/api/drizzle.config.ts`
-- `apps/api/src/config.ts`
-- `apps/api/src/db/index.ts`
-
-**Estimated scope:** Medium (5 files)
-
----
-
-## Task 5: Define Drizzle schema for all 13 tables, enums, and indexes
-
-**Description:** Author `apps/api/src/db/schema.ts` defining all 13 PostgreSQL tables, enums, foreign keys, unique constraints (`(project_id, seq_number)`, `(project_id, code)`, `(story_id, ca_code)`), atomic sequence columns on `projects`, and the `search_vector` column on `context_records`.
-
-**Acceptance criteria:**
-- [x] All 13 tables from `FASE_1_SPEC.md` Section 5.1 (`projects`, `users`, `project_members`, `api_tokens`, `stories`, `ca_items`, `context_records`, `evidence_links`, `record_pull_requests`, `record_deployments`, `review_comments`, `webhook_events`, `notification_logs`) are modeled accurately.
-- [x] `projects` includes `next_record_seq` and `next_feedback_seq` integer counters.
-- [x] `context_records` includes `seq_number`, `search_vector` (`tsvector`), GIN index, and composite lookup indexes.
-
-**Verification:**
-- [x] Typecheck passes: `corepack pnpm --filter @contextia/api typecheck`
-
-**Dependencies:** Task 4
-
-**Files likely touched:**
-- `apps/api/src/db/schema.ts`
-
-**Estimated scope:** Small (1 file)
-
----
-
-## Task 6: Add initial SQL migration (`tsvector` + GIN) and `migrate` / `seed` scripts
-
-**Description:** Create the deterministic initial Drizzle SQL migration (`0000_initial.sql` + `meta/_journal.json`) including the generated `tsvector` (`simple` + `spanish`) column and GIN index, along with `migrate.ts` and an idempotent `seed.ts`.
-
-**Acceptance criteria:**
-- [x] `apps/api/drizzle/0000_initial.sql` creates all enums, 13 tables, constraints, GIN index, and `GENERATED ALWAYS AS (...) STORED` `search_vector` column.
-- [x] `src/db/migrate.ts` runs Drizzle migrations cleanly as a standalone script (`node dist/db/migrate.js`) and exits non-zero on failure.
-- [x] `src/db/seed.ts` idempotently ensures the bootstrap admin user, a `demo-project` with `po` membership, and a sample story if none exists.
-
-**Verification:**
-- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
-- [x] Manual check: Cross-check `0000_initial.sql` columns and constraints against `schema.ts` and `FASE_1_SPEC.md`.
-
-**Dependencies:** Task 5
-
-**Files likely touched:**
-- `apps/api/drizzle/0000_initial.sql`
-- `apps/api/drizzle/meta/_journal.json`
-- `apps/api/drizzle/meta/0000_snapshot.json`
-- `apps/api/src/db/migrate.ts`
-- `apps/api/src/db/seed.ts`
-
-**Estimated scope:** Medium (5 files)
-
----
-
-## Checkpoint: After Tasks 4-6 (Database Layer & Migrations)
-- [x] `corepack pnpm --filter @contextia/api typecheck` passes
-- [x] `corepack pnpm --filter @contextia/api build` passes
-- [x] All 13 tables, `tsvector` + GIN index, `migrate.ts`, and `seed.ts` align with `FASE_1_SPEC.md` Section 5
-
----
-
-## Task 7: Implement `scrypt` password hashing, signed `HttpOnly` cookies, and `ctx_live_` token helpers + unit tests
-
-**Description:** Build the pure cryptographic authentication utilities (salted `crypto.scryptSync` password hashing, HMAC-SHA256 signed session tokens, and `ctx_live_` API token generation + peppered SHA-256 hashing) and test them thoroughly.
-
-**Acceptance criteria:**
-- [x] `password.ts` hashes passwords with 16-byte random salt and verifies using `crypto.timingSafeEqual`.
-- [x] `cookies.ts` signs/verifies `{ sub, exp }` payloads with `SESSION_SECRET` and rejects tampered or expired tokens.
-- [x] `tokens.ts` generates `ctx_live_<random>` tokens with `token_prefix` and peppered SHA-256 `token_hash`.
-- [x] Unit tests verify password roundtrips, cookie tampering/expiration, and token hashing determinism.
-
-**Verification:**
-- [x] Build & test pass: `corepack pnpm --filter @contextia/api build && node --test apps/api/dist/__tests__/auth-crypto.test.js`
-
-**Dependencies:** Task 4
-
-**Files likely touched:**
-- `apps/api/src/auth/password.ts`
-- `apps/api/src/auth/cookies.ts`
-- `apps/api/src/auth/tokens.ts`
-- `apps/api/src/__tests__/auth-crypto.test.ts`
+- `apps/web/package.json`
+- `apps/web/vite.config.ts`
+- `apps/web/src/index.css`
+- `apps/web/src/lib/api.ts`
 
 **Estimated scope:** Medium (4 files)
 
 ---
 
-## Task 8: Build Fastify app factory, `/health`, auth guards, and `/api/v1/auth` + `/api/v1/tokens` routes
+## Task 5: Implement `AuthProvider`, `LoginPage`, authenticated `Layout`, and route wiring
 
-**Description:** Create the Fastify application factory with global Zod/domain error envelope formatting, CORS, `@fastify/cookie`, `/health` DB probe, session/Bearer auth guards (`guards.ts`), and endpoints for register/login/logout/me and personal API token CRUD.
-
-**Acceptance criteria:**
-- [x] `GET /health` executes `SELECT 1` and returns `{ status: "ok", database: "up", timestamp }` (or `503` if DB is unreachable).
-- [x] `guards.ts` supports session cookies (`ctx_session`), Bearer tokens (`ctx_live_...`) with scope verification (`mcp:read`/`mcp:write`), and project role resolution (`viewer`, `dev`, `tech_lead`, `po`, `admin`).
-- [x] `/api/v1/auth/*` and `/api/v1/tokens` enforce authentication, return `plain_token` only at creation time, and allow owners to revoke tokens.
-
-**Verification:**
-- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
-
-**Dependencies:** Task 6, Task 7
-
-**Files likely touched:**
-- `apps/api/src/auth/guards.ts`
-- `apps/api/src/routes/health.ts`
-- `apps/api/src/routes/auth.ts`
-- `apps/api/src/routes/tokens.ts`
-- `apps/api/src/app.ts`
-
-**Estimated scope:** Medium (5 files)
-
----
-
-## Task 9: Implement `NotificationProvider`, `EmailNotificationProvider`, and `src/index.ts` server entrypoint
-
-**Description:** Implement the non-blocking notification abstraction (`NotificationProvider`), the Nodemailer-backed `EmailNotificationProvider` (logging every dispatch attempt to `notification_logs` without failing callers), and the HTTP server startup entrypoint with graceful shutdown.
+**Description:** Create the session context (`src/lib/auth.tsx`), login view (`src/pages/LoginPage.tsx`), persistent authenticated shell (`src/components/Layout.tsx` with project selector, Inbox/Stories/Tokens navigation tabs, role badge, and logout), and wire all routes in `main.tsx` and `App.tsx`.
 
 **Acceptance criteria:**
-- [x] `provider.ts` defines `NotificationMessage` and `NotificationProvider` per `FASE_1_SPEC.md` Section 9.
-- [x] `email.provider.ts` sends via SMTP when `EMAIL_ENABLED=true`, logs gracefully when disabled, and records `notification_logs` in a non-throwing `try/catch`.
-- [x] `src/index.ts` boots Fastify on `HOST:PORT` and handles `SIGINT`/`SIGTERM` closing server and DB pool cleanly.
-
-**Verification:**
-- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
-
-**Dependencies:** Task 8
-
-**Files likely touched:**
-- `apps/api/src/notifications/provider.ts`
-- `apps/api/src/notifications/email.provider.ts`
-- `apps/api/src/notifications/index.ts`
-- `apps/api/src/index.ts`
-
-**Estimated scope:** Medium (4 files)
-
----
-
-## Checkpoint: After Tasks 7-9 (Auth, Core App Shell & Notifications Base)
-- [x] `corepack pnpm --filter @contextia/api typecheck` passes
-- [x] `corepack pnpm --filter @contextia/api build` passes
-- [x] Auth crypto unit tests pass
-
----
-
-## Task 10: Implement Projects & Members service and `/api/v1/projects` routes
-
-**Description:** Build `projects.service.ts` and `/api/v1/projects` routes to list accessible projects, create projects (`admin`), view project details + member lists, and add/update `project_members` roles (`po`, `tech_lead`, `admin`).
-
-**Acceptance criteria:**
-- [x] Creating a project sets `branch_env_map`, initializes sequence counters, and assigns the creator as `po` if not already a member.
-- [x] Adding/updating a member resolves user by email and enforces `po` / `tech_lead` / `admin` authorization.
-- [x] All project-scoped routes return `403` for non-members and `404` for unknown project slugs.
-
-**Verification:**
-- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
-
-**Dependencies:** Task 8
-
-**Files likely touched:**
-- `apps/api/src/services/projects.service.ts`
-- `apps/api/src/routes/projects.ts`
-- `apps/api/src/app.ts`
-
-**Estimated scope:** Medium (3 files)
-
----
-
-## Task 11: Implement Stories & CAs service (`ingest_story_spec`) and `/api/v1/projects/:slug/stories` routes
-
-**Description:** Implement `stories.service.ts` for idempotent upsert of stories and CAs (preserving existing `review_status` on already-created CAs) and querying story detail with environment-filtered records and deployments.
-
-**Acceptance criteria:**
-- [x] `ingestStorySpec` performs transactional upsert on `stories` by `(project_id, code)` and `ca_items` by `(story_id, ca_code)` without overwriting existing `ca_items.review_status`.
-- [x] `getStoryContext` filters records strictly by `record_deployments` when `environment` is provided and excludes `superseded`/`reverted` unless `include_superseded=true`.
-- [x] `/api/v1/projects/:slug/stories/ingest`, `GET /stories`, and `GET /stories/:code` enforce RBAC (`dev`+ write, `viewer`+ read).
-
-**Verification:**
-- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
-
-**Dependencies:** Task 10
-
-**Files likely touched:**
-- `apps/api/src/services/stories.service.ts`
-- `apps/api/src/routes/stories.ts`
-- `apps/api/src/app.ts`
-
-**Estimated scope:** Medium (3 files)
-
----
-
-## Task 12: Implement Context Records service (atomic `CTX-xx`, state transitions, `tsvector` hybrid search) and routes
-
-**Description:** Implement `records.service.ts` and `/api/v1/projects/:slug/records` routes handling transactional `CTX-xx` sequence allocation, evidence insertion, `superseded_by` chaining, CA status updates, notification dispatch, and hybrid `tsvector` + exact-filter search.
-
-**Acceptance criteria:**
-- [x] `recordContextEvent` atomically increments `projects.next_record_seq`, creates `context_records` + `evidence_links`, chains `superseded_by` if provided, and updates `ca_items.review_status` per `FASE_1_SPEC.md` Section 7.
-- [x] When `review_status === 'pending_review'`, notifies project `po` and `tech_lead` members asynchronously via `NotificationProvider`.
-- [x] `searchContextHistory` combines exact filters (`story_code`, `module_name`, `file_path`, strict `environment`) with `ts_rank(search_vector, websearch_to_tsquery('spanish', ...))` and `ILIKE` fallback.
-
-**Verification:**
-- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
-
-**Dependencies:** Task 9, Task 11
-
-**Files likely touched:**
-- `apps/api/src/services/records.service.ts`
-- `apps/api/src/routes/records.ts`
-- `apps/api/src/app.ts`
-
-**Estimated scope:** Medium (3 files)
-
----
-
-## Task 13: Implement Reviews/Feedback (`FB-xx`, resolve flow) and PR Linking services + routes
-
-**Description:** Implement `reviews.service.ts` (dictamen creation with atomic `FB-xx` numbering, pending feedback queries, and `resolve_review_feedback` transitions) and `prs.service.ts` (`link_pr_to_records` upserting `record_pull_requests` and PR `evidence_links`), along with their REST routes.
-
-**Acceptance criteria:**
-- [x] `createReviewAction` enforces `po`/`tech_lead` for decisions (`approve`, `approve_with_notes`, `request_changes`, `reject`), updates `context_records.review_status` & `ca_items.review_status`, and triggers developer email on `request_changes`/`reject`.
-- [x] `listPendingFeedback` returns unresolved (`is_resolved = false`) comments on `changes_requested`/`rejected` records with `FB-xx` and `CTX-xx` codes.
-- [x] `resolveReviewFeedback` marks `FB-xx` resolved, links optional `resolution_record_code`, transitions eligible records back to `pending_review`, and notifies reviewers.
-- [x] `linkPrToRecords` upserts `record_pull_requests` (`linked_by = 'mcp'`) and ensures `evidence_type = 'pr'` links exist.
-
-**Verification:**
-- [x] Build succeeds: `corepack pnpm --filter @contextia/api build`
-
-**Dependencies:** Task 12
-
-**Files likely touched:**
-- `apps/api/src/services/reviews.service.ts`
-- `apps/api/src/services/prs.service.ts`
-- `apps/api/src/routes/reviews.ts`
-- `apps/api/src/routes/prs.ts`
-- `apps/api/src/app.ts`
-
-**Estimated scope:** Medium (5 files)
-
----
-
-## Checkpoint: After Tasks 10-13 (Domain Vertical Slices)
-- [x] `corepack pnpm --filter @contextia/api typecheck` passes
-- [x] `corepack pnpm --filter @contextia/api build` passes
-- [x] All REST endpoints and state transitions in `FASE_1_SPEC.md` Section 7 are wired
-
----
-
-## Task 14: Implement MCP Streamable HTTP server (`/mcp`) exposing all 7 tools
-
-**Description:** Build `apps/api/src/mcp/server.ts` using `@modelcontextprotocol/sdk` (`McpServer` + `StreamableHTTPServerTransport`), mount `POST`/`GET`/`DELETE /mcp` on Fastify with Bearer `ctx_live_` token authentication, and register all 7 MCP tools backed by the domain services.
-
-**Acceptance criteria:**
-- [x] Requests to `/mcp` without a valid `Authorization: Bearer ctx_live_...` token return HTTP `401`.
-- [x] All 7 tools (`ingest_story_spec`, `get_story_context`, `list_pending_feedback`, `search_context_history`, `record_context_event`, `link_pr_to_records`, `resolve_review_feedback`) are registered with Zod schemas and enforce `mcp:read` / `mcp:write` scopes plus project RBAC.
-- [x] Tool outputs return compact JSON payloads matching `FASE_1_SPEC.md` Section 8 and convert domain errors into structured MCP `isError: true` responses.
-
-**Verification:**
-- [x] Typecheck & build pass: `corepack pnpm --filter @contextia/api typecheck && corepack pnpm --filter @contextia/api build`
-
-**Dependencies:** Task 13
-
-**Files likely touched:**
-- `apps/api/src/mcp/server.ts`
-- `apps/api/src/app.ts`
-
-**Estimated scope:** Small (2 files)
-
----
-
-## Task 15: Add Fastify HTTP & MCP integration tests (`fastify.inject()`)
-
-**Description:** Add integration tests verifying app boot, `/health` response shape (with mocked/injectable DB probe where needed), `401` rejections on `/api/v1/*` and `/mcp`, and MCP `initialize` + `tools/list` protocol handshake verifying all 7 tools.
-
-**Acceptance criteria:**
-- [x] Tests run cleanly without requiring an external Postgres instance for unit/contract cases (and support optional `DATABASE_URL` integration when Postgres is running).
-- [x] Tests verify unauthenticated requests to `/api/v1/projects`, `/api/v1/tokens`, and `/mcp` return `401` with the standard error envelope.
-- [x] MCP Streamable HTTP `initialize` and `tools/list` return all 7 expected tool names.
-
-**Verification:**
-- [x] Tests pass: `corepack pnpm --filter @contextia/api test`
-
-**Dependencies:** Task 14
-
-**Files likely touched:**
-- `apps/api/src/__tests__/app.test.ts`
-- `apps/api/src/__tests__/mcp.test.ts`
-
-**Estimated scope:** Small (2 files)
-
----
-
-## Checkpoint: After Tasks 14-15 (MCP Server & Tests)
-- [x] `corepack pnpm --filter @contextia/shared test` passes
-- [x] `corepack pnpm --filter @contextia/api test` passes
-- [x] All 7 MCP tools verified via `tools/list`
-
----
-
-## Task 16: Create minimal `@contextia/web` React + Vite + TanStack Query health shell
-
-**Description:** Scaffold `apps/web` with Vite, React 19, TypeScript, and TanStack Query to serve as the Fase 1 minimal shell checking `/api/health` and proxying `/api`, `/mcp`, and `/webhooks` in dev mode.
-
-**Acceptance criteria:**
-- [x] `apps/web/vite.config.ts` proxies `/api/health` → `/health`, `/api`, `/mcp`, and `/webhooks` to `http://127.0.0.1:3000`.
-- [x] `src/App.tsx` queries `/api/health` via TanStack Query and renders API/DB status cleanly.
-- [x] `corepack pnpm --filter @contextia/web typecheck` and `build` succeed cleanly.
+- [x] Unauthenticated users on protected routes redirect to `/login` preserving intended destination (supporting deep links like `/projects/demo-project/inbox?record=CTX-1`).
+- [x] `Layout` displays current user, project switcher populated from `/api/v1/auth/me` / `/api/v1/projects`, active role badge, and logout action.
+- [x] `/` redirects to the first accessible project's inbox or renders a clear empty state if the user has no projects yet.
 
 **Verification:**
 - [x] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
 
-**Dependencies:** Task 1
+**Dependencies:** Task 4
+
+**Files likely touched:**
+- `apps/web/src/lib/auth.tsx`
+- `apps/web/src/pages/LoginPage.tsx`
+- `apps/web/src/components/Layout.tsx`
+- `apps/web/src/App.tsx`
+- `apps/web/src/main.tsx`
+
+**Estimated scope:** Medium (5 files)
+
+---
+
+## Checkpoint: After Tasks 4-5 (Web UI Foundation & Auth Shell)
+- [x] `corepack pnpm --filter @contextia/web typecheck` passes
+- [x] `corepack pnpm --filter @contextia/web build` passes
+
+---
+
+## Task 6: Create `StatusBadges` and `RecordCard` (side-by-side comparison + 1-click RBAC actions)
+
+**Description:** Build reusable domain status/environment badges (`StatusBadges.tsx`) and the `RecordCard.tsx` component displaying `CTX-xx` metadata, side-by-side **CA Original vs. Implementación Real**, rationale, evidence/PR links, `FB-xx` review comment history, and RBAC-gated action controls.
+
+**Acceptance criteria:**
+- [x] `RecordCard` compares `ca_original_text || expected_behavior` vs. `actual_behavior` side-by-side in two clear columns without raw code noise.
+- [x] `po` / `tech_lead` / `admin` see **Aprobar Cambio**, **Solicitar Ajuste**, and **Rechazar** (with inline required comment validation for reject/request changes); `dev` sees **Responder**; `viewer` sees read-only view.
+- [x] Highlight state activates cleanly when `isHighlighted` matches a `?record=CTX-xx` deep link.
+
+**Verification:**
+- [x] Typecheck passes: `corepack pnpm --filter @contextia/web typecheck`
+
+**Dependencies:** Task 5
+
+**Files likely touched:**
+- `apps/web/src/components/StatusBadges.tsx`
+- `apps/web/src/components/RecordCard.tsx`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Task 7: Implement `InboxPage` (`/projects/:slug/inbox`)
+
+**Description:** Build the PO/Tech Lead Validation Inbox (`src/pages/InboxPage.tsx`) featuring quick status tabs (`pending_review` default, `changes_requested`, `approved`, `rejected`, `all`), story/environment/search filters, release-risk alert banner, and `?record=CTX-xx` deep-link resolution.
+
+**Acceptance criteria:**
+- [x] Release alert banner appears whenever records have `has_release_risk === true` and lets the user filter directly to them.
+- [x] Deep linking `/projects/:slug/inbox?record=CTX-12` locates, scrolls to, and highlights `CTX-12` (switching out of `pending_review` filter if needed).
+- [x] Submitting a review decision invalidates TanStack Query caches so counts and statuses update immediately.
+
+**Verification:**
+- [x] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
+
+**Dependencies:** Task 6
+
+**Files likely touched:**
+- `apps/web/src/pages/InboxPage.tsx`
+- `apps/web/src/App.tsx`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Task 8: Implement `TokensPage` (`/tokens` — MCP tokens CRUD + snippet + email prefs)
+
+**Description:** Build `/tokens` (`src/pages/TokensPage.tsx`) allowing developers to create personal MCP API tokens (`ctx_live_...`), copy the one-time `plain_token` + ready-to-paste MCP client JSON snippet, revoke existing tokens, and toggle email notification preferences via `PATCH /api/v1/auth/me/notifications`.
+
+**Acceptance criteria:**
+- [x] Creating a token renders a one-time reveal banner with copy button for `plain_token` and MCP configuration JSON (`url: "<origin>/mcp"`, `Authorization: Bearer ...`).
+- [x] Token table displays `name`, `tokenPrefix`, `scopes`, `lastUsedAt`, `expiresAt`, status, and **Revocar** action.
+- [x] Notification toggles (`email_on_deviation`, `email_on_release_alert`) persist via `PATCH /api/v1/auth/me/notifications`.
+
+**Verification:**
+- [x] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
+
+**Dependencies:** Task 5
+
+**Files likely touched:**
+- `apps/web/src/pages/TokensPage.tsx`
+- `apps/web/src/App.tsx`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Checkpoint: After Tasks 6-8 (PO Inbox & Tokens Management)
+- [x] `corepack pnpm --filter @contextia/web typecheck` passes
+- [x] `corepack pnpm --filter @contextia/web build` passes
+
+---
+
+## Task 9: Implement pure `storyMarkdownParser.ts` and unit tests
+
+**Description:** Create `apps/web/src/lib/storyMarkdownParser.ts` to deterministically parse pasted HU Markdown into a structured draft (`code`, `title`, `description`, `technical_notes`, `external_id`, `external_url`, `ca_list[]`) and cover edge cases with unit tests.
+
+**Acceptance criteria:**
+- [x] Parses `# CODE - Title` / `# CODE: Title`, optional `External-ID`/`External-URL`, `## Descripción`, `## Notas Técnicas`, and CAs (`- **CA-01:** ...`, `- CA-01: ...`, `### CA-01`, or unnumbered bullets auto-assigned `CA-01`, `CA-02`...).
+- [x] `apps/web/src/lib/__tests__/storyMarkdownParser.test.ts` runs via `node --test` (or `tsx --test` / `tsc` test build) and verifies all parsing formats.
+
+**Verification:**
+- [x] Tests pass: `corepack pnpm --filter @contextia/web test`
+
+**Dependencies:** Task 4
 
 **Files likely touched:**
 - `apps/web/package.json`
-- `apps/web/tsconfig.json`
-- `apps/web/vite.config.ts`
-- `apps/web/index.html`
-- `apps/web/src/main.tsx`
-- `apps/web/src/App.tsx`
+- `apps/web/src/lib/storyMarkdownParser.ts`
+- `apps/web/src/lib/__tests__/storyMarkdownParser.test.ts`
 
-**Estimated scope:** Medium (6 files)
+**Estimated scope:** Medium (3 files)
 
 ---
 
-## Task 17: Add multi-stage Dockerfiles, `nginx.conf`, `.dockerignore`, and Docker Compose files
+## Task 10: Build `ImportStoryModal` and `StoriesPage` (`/projects/:slug/stories`)
 
-**Description:** Create production-ready multi-stage Dockerfiles for `api` and `web`, Nginx reverse-proxy configuration (`/api/`, `/mcp` with `proxy_buffering off`, `/webhooks/`, SPA fallback), `.dockerignore`, `docker-compose.yml`, and `docker-compose.dev.yml`.
+**Description:** Implement the HU list page (`StoriesPage.tsx`) showing story codes, titles, status badges, optional external ticket links, CA health counters, and the `ImportStoryModal.tsx` modal to paste Markdown, preview/edit parsed fields, and submit to `POST /api/v1/projects/:slug/stories/ingest`.
 
 **Acceptance criteria:**
-- [x] `apps/api/Dockerfile` runs as non-root `node`, executes optional `dist/db/migrate.js`, and defines a `/health` `HEALTHCHECK`.
-- [x] `apps/web/Dockerfile` + `nginx.conf` serve static Vite build and proxy `/api/health`, `/api/`, `/mcp` (`proxy_buffering off`), and `/webhooks/`.
-- [x] `docker-compose.yml` orchestrates `postgres`, `api`, `web`, and `mailpit` (`--profile dev`); `docker-compose.dev.yml` exposes `5432` and `3000` for local dev.
+- [x] `StoriesPage` lists all stories for `:slug` with CA summary counts and links to `/projects/:slug/stories/:code` plus optional external ticket URL.
+- [x] `ImportStoryModal` parses pasted Markdown live or via button, allows editing `code`, `title`, `description`, `external_url`, and CAs before submitting.
+- [x] Successful ingest closes the modal, invalidates stories cache, and navigates/refreshes cleanly.
 
 **Verification:**
-- [x] Compose syntax valid: `docker compose config --quiet && docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
 
-**Dependencies:** Task 9, Task 16
+**Dependencies:** Task 5, Task 9
 
 **Files likely touched:**
-- `.dockerignore`
-- `apps/api/Dockerfile`
-- `apps/web/Dockerfile`
-- `apps/web/nginx.conf`
-- `docker-compose.yml`
-- `docker-compose.dev.yml`
+- `apps/web/src/components/ImportStoryModal.tsx`
+- `apps/web/src/pages/StoriesPage.tsx`
+- `apps/web/src/App.tsx`
 
-**Estimated scope:** Medium (6 files)
+**Estimated scope:** Medium (3 files)
 
 ---
 
-## Checkpoint: After Tasks 16-17 (Fase 1 Definition of Done)
+## Task 11: Build `StoryDetailPage` (`/projects/:slug/stories/:code` — CA accordion + deployment matrix)
+
+**Description:** Implement `StoryDetailPage.tsx` displaying story header + external ticket link, environment selector (`Todos`, `dev`, `qa`, `staging`, `prod`) + `include_superseded` toggle, CA health summary, environment deployment matrix, expandable CA accordion with linked `CTX-xx` records, and general story-level records.
+
+**Acceptance criteria:**
+- [x] Fetches `GET /api/v1/projects/:slug/stories/:code` passing `environment` and `include_superseded` query params.
+- [x] Renders deployment matrix (`DEV`, `QA`, `PROD`) and expandable CA accordion showing linked `CTX-xx` records, evidences/PRs, and **"Ver en Bandeja"** links to `/projects/:slug/inbox?record=CTX-xx`.
+- [x] Shows general HU records (`ca_code === null`) cleanly when present.
+
+**Verification:**
+- [x] Full monorepo verification passes: `corepack pnpm typecheck && corepack pnpm build && corepack pnpm test && docker compose config --quiet`
+
+**Dependencies:** Task 6, Task 10
+
+**Files likely touched:**
+- `apps/web/src/pages/StoryDetailPage.tsx`
+- `apps/web/src/App.tsx`
+
+**Estimated scope:** Small (2 files)
+
+---
+
+## Checkpoint: After Tasks 9-11 (Fase 2 Definition of Done)
 - [x] `corepack pnpm typecheck` passes across all workspace packages
 - [x] `corepack pnpm build` succeeds across all workspace packages
 - [x] `corepack pnpm test` passes across all workspace packages
-- [x] `docker compose config` and `docker compose -f docker-compose.yml -f docker-compose.dev.yml config` pass
-- [x] Ready for PR / human review against `docs/FASE_1_SPEC.md` Section 10
+- [x] `docker compose config --quiet` validates cleanly
+- [x] Live E2E flow with Mailpit (`http://localhost:8025`) and Web UI (`http://localhost:8080`) verified against `docs/FASE_2_SPEC.md` Section 6
