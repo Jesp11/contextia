@@ -1,0 +1,20 @@
+{
+  "name": "contextia",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "corepack pnpm -r --parallel dev",
+    "dev:api": "corepack pnpm --filter @contextia/api dev",
+    "dev:web": "corepack pnpm --filter @contextia/web dev",
+    "build": "corepack pnpm --filter @contextia/shared build && corepack pnpm --filter @contextia/api build && corepack pnpm --filter @contextia/web build",
+    "typecheck": "corepack pnpm -r typecheck",
+    "test": "corepack pnpm -r test",
+    "db:generate": "corepack pnpm --filter @contextia/api db:generate",
+    "db:migrate": "corepack pnpm --filter @contextia/api db:migrate",
+    "db:seed": "corepack pnpm --filter @contextia/api db:seed"
+  }
+}

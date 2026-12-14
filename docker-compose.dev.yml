@@ -1,0 +1,13 @@
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  api:
+    environment:
+      NODE_ENV: development
+      EMAIL_ENABLED: ${EMAIL_ENABLED:-true}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    ports:
+      - "3000:3000"
