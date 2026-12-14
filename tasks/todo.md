@@ -84,12 +84,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Add `react-router-dom`, `lucide-react`, `tailwindcss`, and `@tailwindcss/vite` to `@contextia/web`, configure Vite + `src/index.css`, and build `src/lib/api.ts` as the typed `credentials: 'include'` HTTP client with standard error envelope parsing and `401` handling.
 
 **Acceptance criteria:**
-- [ ] `apps/web/package.json` and `vite.config.ts` configure Tailwind CSS v4 cleanly.
-- [ ] `src/lib/api.ts` exports typed methods covering Auth, Notification Prefs, Tokens, Projects, Stories/Ingest, Records, Reviews, and Feedback.
-- [ ] Non-2xx responses throw a typed `ApiClientError` preserving `code`, `message`, and HTTP `status`.
+- [x] `apps/web/package.json` and `vite.config.ts` configure Tailwind CSS v4 cleanly.
+- [x] `src/lib/api.ts` exports typed methods covering Auth, Notification Prefs, Tokens, Projects, Stories/Ingest, Records, Reviews, and Feedback.
+- [x] Non-2xx responses throw a typed `ApiClientError` preserving `code`, `message`, and HTTP `status`.
 
 **Verification:**
-- [ ] Install & typecheck pass: `corepack pnpm install && corepack pnpm --filter @contextia/web typecheck`
+- [x] Install & typecheck pass: `corepack pnpm install && corepack pnpm --filter @contextia/web typecheck`
 
 **Dependencies:** Task 3
 
@@ -108,12 +108,12 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 **Description:** Create the session context (`src/lib/auth.tsx`), login view (`src/pages/LoginPage.tsx`), persistent authenticated shell (`src/components/Layout.tsx` with project selector, Inbox/Stories/Tokens navigation tabs, role badge, and logout), and wire all routes in `main.tsx` and `App.tsx`.
 
 **Acceptance criteria:**
-- [ ] Unauthenticated users on protected routes redirect to `/login` preserving intended destination (supporting deep links like `/projects/demo-project/inbox?record=CTX-1`).
-- [ ] `Layout` displays current user, project switcher populated from `/api/v1/auth/me` / `/api/v1/projects`, active role badge, and logout action.
-- [ ] `/` redirects to the first accessible project's inbox or renders a clear empty state if the user has no projects yet.
+- [x] Unauthenticated users on protected routes redirect to `/login` preserving intended destination (supporting deep links like `/projects/demo-project/inbox?record=CTX-1`).
+- [x] `Layout` displays current user, project switcher populated from `/api/v1/auth/me` / `/api/v1/projects`, active role badge, and logout action.
+- [x] `/` redirects to the first accessible project's inbox or renders a clear empty state if the user has no projects yet.
 
 **Verification:**
-- [ ] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
+- [x] Build succeeds: `corepack pnpm --filter @contextia/web typecheck && corepack pnpm --filter @contextia/web build`
 
 **Dependencies:** Task 4
 
@@ -129,8 +129,8 @@ Source spec: [docs/FASE_2_SPEC.md](../docs/FASE_2_SPEC.md)
 ---
 
 ## Checkpoint: After Tasks 4-5 (Web UI Foundation & Auth Shell)
-- [ ] `corepack pnpm --filter @contextia/web typecheck` passes
-- [ ] `corepack pnpm --filter @contextia/web build` passes
+- [x] `corepack pnpm --filter @contextia/web typecheck` passes
+- [x] `corepack pnpm --filter @contextia/web build` passes
 
 ---
 

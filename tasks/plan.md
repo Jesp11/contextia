@@ -46,11 +46,11 @@ Task 4 (@contextia/web Tailwind v4 + Router + API client)
 - [x] `@contextia/shared` and `@contextia/api` typecheck, build, and pass all unit/integration tests
 
 ### Sub-phase 2: Web UI Foundation & Auth Shell (Bloque 2)
-- [ ] Task 4: Install Tailwind CSS v4, React Router, and `lucide-react` in `@contextia/web` and create typed API client (`src/lib/api.ts`)
-- [ ] Task 5: Implement `AuthProvider`, `LoginPage`, authenticated `Layout` (project selector, tabs, role badge), and route wiring
+- [x] Task 4: Install Tailwind CSS v4, React Router, and `lucide-react` in `@contextia/web` and create typed API client (`src/lib/api.ts`)
+- [x] Task 5: Implement `AuthProvider`, `LoginPage`, authenticated `Layout` (project selector, tabs, role badge), and route wiring
 
 ### Checkpoint 2: Web UI Foundation & Auth Shell
-- [ ] `@contextia/web` typechecks and builds cleanly with login/routing shell
+- [x] `@contextia/web` typechecks and builds cleanly with login/routing shell
 
 ### Sub-phase 3: PO Inbox & Tokens Management (Bloque 3)
 - [ ] Task 6: Create `StatusBadges` and `RecordCard` (side-by-side comparison, evidences/PRs, `FB-xx` thread, 1-click RBAC actions)

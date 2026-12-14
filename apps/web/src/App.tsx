@@ -1,85 +1,98 @@
-import { useQuery } from '@tanstack/react-query';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { AuthProvider, RequireAuth, useAuth } from './lib/auth';
+import { LoginPage } from './pages/LoginPage';
 
-interface HealthResponse {
-  status: string;
-  database: string;
-  timestamp: string;
+function HomeRedirect() {
+  const { projects, isLoading } = useAuth();
+  if (isLoading) {
+    return (
+      <div className="py-12 text-center text-sm text-slate-400">Cargando proyectos...</div>
+    );
+  }
+  const first = projects[0];
+  if (first) {
+    return <Navigate to={`/projects/${first.slug}/inbox`} replace />;
+  }
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center">
+      <h2 className="text-lg font-semibold text-slate-100">Sin proyectos asignados</h2>
+      <p className="mt-2 text-sm text-slate-400">
+        Pide a un administrador o PO que te agregue a un proyecto, o gestiona tus{' '}
+        <Link to="/tokens" className="text-sky-400 hover:underline">
+          Tokens MCP
+        </Link>
+        .
+      </p>
+    </div>
+  );
 }
 
-async function fetchHealth(): Promise<HealthResponse> {
-  const res = await fetch('/api/health');
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
-  return res.json() as Promise<HealthResponse>;
+function PlaceholderView({ title }: { title: string }) {
+  return (
+    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-sm text-slate-300">
+      {title}
+    </div>
+  );
 }
 
 export function App() {
-  const { data, error, isLoading } = useQuery({
-    queryKey: ['health'],
-    queryFn: fetchHealth,
-    retry: false,
-  });
-
   return (
-    <main style={{ maxWidth: 820, margin: '48px auto', padding: '0 24px' }}>
-      <header style={{ borderBottom: '1px solid #1e293b', paddingBottom: 16, marginBottom: 24 }}>
-        <span style={{ fontSize: 12, letterSpacing: 1.5, textTransform: 'uppercase', color: '#38bdf8' }}>
-          Fase 1 · Core + MCP
-        </span>
-        <h1 style={{ margin: '8px 0 4px', fontSize: 28 }}>Contextia</h1>
-        <p style={{ margin: 0, color: '#94a3b8' }}>
-          Sistema Central de Contexto, Implementaciones y Validación de Desviaciones.
-        </p>
-      </header>
-
-      <section
-        style={{
-          background: '#111827',
-          border: '1px solid #1f2937',
-          borderRadius: 12,
-          padding: 20,
-          marginBottom: 20,
-        }}
-      >
-        <h2 style={{ marginTop: 0, fontSize: 16 }}>Estado de la API (<code>/api/health</code>)</h2>
-        {isLoading && <p style={{ color: '#94a3b8' }}>Consultando servicio...</p>}
-        {error && (
-          <p style={{ color: '#f87171' }}>
-            Error al conectar con la API: {error instanceof Error ? error.message : 'Desconocido'}
-          </p>
-        )}
-        {data && (
-          <pre
-            style={{
-              background: '#020617',
-              padding: 12,
-              borderRadius: 8,
-              overflowX: 'auto',
-              color: '#34d399',
-              margin: 0,
-            }}
-          >
-            {JSON.stringify(data, null, 2)}
-          </pre>
-        )}
-      </section>
-
-      <section
-        style={{
-          background: '#111827',
-          border: '1px solid #1f2937',
-          borderRadius: 12,
-          padding: 20,
-        }}
-      >
-        <h2 style={{ marginTop: 0, fontSize: 16 }}>Próxima Fase</h2>
-        <p style={{ color: '#cbd5e1', marginBottom: 0 }}>
-          El servidor MCP Streamable HTTP está activo en <code>/mcp</code> y la API REST en{' '}
-          <code>/api/v1</code>. La Bandeja de Validación del PO, Detalle de HU y Gestión de Tokens se
-          construirán en Fase 2 sobre este shell.
-        </p>
-      </section>
-    </main>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/"
+          element={
+            <RequireAuth>
+              <Layout>
+                <HomeRedirect />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/projects/:slug/inbox"
+          element={
+            <RequireAuth>
+              <Layout>
+                <PlaceholderView title="Bandeja PO (Bloque 3)" />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/projects/:slug/stories"
+          element={
+            <RequireAuth>
+              <Layout>
+                <PlaceholderView title="Historias (Bloque 4)" />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/projects/:slug/stories/:code"
+          element={
+            <RequireAuth>
+              <Layout>
+                <PlaceholderView title="Detalle de HU (Bloque 4)" />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/tokens"
+          element={
+            <RequireAuth>
+              <Layout>
+                <PlaceholderView title="Tokens MCP (Bloque 3)" />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
   );
 }
